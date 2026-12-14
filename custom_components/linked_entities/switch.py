@@ -4,7 +4,7 @@ from typing import Any, override
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import STATE_OFF, EntityCategory
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
@@ -44,8 +44,13 @@ class LinkSwitch(SwitchEntity, RestoreEntity):
 
     @override
     async def async_turn_on(self, **kwargs: Any) -> None:
-        """Resume the link."""
+        """Resume the link and align the members with the reference."""
+        was_paused = not self._attr_is_on
         self._async_set_enabled(True)
+        if was_paused and self._data.reference:
+            self._data.sync.async_align(
+                self._data.reference, self._context or Context()
+            )
 
     @override
     async def async_turn_off(self, **kwargs: Any) -> None:

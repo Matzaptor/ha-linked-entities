@@ -121,3 +121,110 @@ async def test_options_errors(
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": error}
     assert link.options["entities"] == MEMBERS
+
+
+async def test_reference_and_turn_on(hass: HomeAssistant) -> None:
+    """The reference and the turn-on settings are stored."""
+    result = await async_submit_user_step(
+        hass,
+        {
+            "name": "Hallway",
+            "entities": MEMBERS,
+            "reference_entity": LIGHT,
+            "turn_on": {"brightness_pct": 50.0, "color_temp_kelvin": 6500.0},
+        },
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"] == {
+        "name": "Hallway",
+        "entities": MEMBERS,
+        "reference_entity": LIGHT,
+        "turn_on": {"brightness_pct": 50, "color_temp_kelvin": 6500},
+    }
+
+
+@pytest.mark.parametrize(
+    ("turn_on", "stored"),
+    [
+        pytest.param({}, None, id="empty"),
+        pytest.param({"set_color": False, "rgb_color": [0, 0, 0]}, None, id="unused"),
+        pytest.param(
+            {"set_color": True, "rgb_color": [255, 0, 0]},
+            {"set_color": True, "rgb_color": [255, 0, 0]},
+            id="color",
+        ),
+    ],
+)
+async def test_turn_on_color(
+    hass: HomeAssistant,
+    turn_on: dict[str, Any],
+    stored: dict[str, Any] | None,
+) -> None:
+    """A color is only stored when it is to be used."""
+    result = await async_submit_user_step(
+        hass, {"name": "Hallway", "entities": MEMBERS, "turn_on": turn_on}
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"].get("turn_on") == stored
+
+
+@pytest.mark.parametrize(
+    ("user_input", "error"),
+    [
+        pytest.param(
+            {"reference_entity": "light.other"},
+            "reference_not_member",
+            id="reference_not_member",
+        ),
+        pytest.param(
+            {
+                "turn_on": {
+                    "color_temp_kelvin": 3000,
+                    "set_color": True,
+                    "rgb_color": [255, 0, 0],
+                }
+            },
+            "color_conflict",
+            id="color_conflict",
+        ),
+        pytest.param(
+            {"turn_on": {"set_color": True}}, "color_missing", id="color_missing"
+        ),
+    ],
+)
+async def test_settings_errors(
+    hass: HomeAssistant, user_input: dict[str, Any], error: str
+) -> None:
+    """Contradictory settings are refused."""
+    result = await async_submit_user_step(
+        hass, {"name": "Hallway", "entities": MEMBERS, **user_input}
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": error}
+
+
+async def test_options_clear_settings(hass: HomeAssistant) -> None:
+    """The current settings are suggested and can be removed."""
+    link = await async_setup_link(
+        hass, reference_entity=LIGHT, turn_on={"brightness_pct": 50}
+    )
+    result = await hass.config_entries.options.async_init(link.entry_id)
+    schema = result["data_schema"]
+    assert schema
+    turn_on = schema.schema["turn_on"].schema.schema
+    assert [
+        marker.description
+        for marker in turn_on
+        if marker == "brightness_pct" and marker.description
+    ] == [{"suggested_value": 50}]
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"entities": MEMBERS, "turn_on": {}}
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert link.options == {"name": "Hallway", "entities": MEMBERS}

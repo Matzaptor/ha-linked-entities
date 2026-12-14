@@ -1,10 +1,12 @@
 """Keep the on/off state of a set of entities in sync."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 import logging
+from typing import Any
 
+from homeassistant.components.light import DOMAIN as LIGHT_DOMAIN
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     SERVICE_TURN_OFF,
@@ -55,11 +57,13 @@ class LinkedEntitiesSync:
         hass: HomeAssistant,
         entity_ids: Sequence[str],
         is_enabled: Callable[[], bool],
+        light_turn_on: Mapping[str, Any],
     ) -> None:
         """Initialize the synchronization."""
         self._hass = hass
         self._entity_ids = entity_ids
         self._is_enabled = is_enabled
+        self._light_turn_on = light_turn_on
         # Oldest first
         self._commands: dict[str, list[_Command]] = {}
 
@@ -69,6 +73,12 @@ class LinkedEntitiesSync:
         return async_track_state_change_event(
             self._hass, self._entity_ids, self._async_state_changed
         )
+
+    @callback
+    def async_align(self, reference: str, context: Context) -> None:
+        """Ask the other members for the state of the reference."""
+        if (state := self._async_expected_state(reference)) is not None:
+            self._async_propagate(reference, state, context)
 
     @callback
     def _async_state_changed(self, event: Event[EventStateChangedData]) -> None:
@@ -107,6 +117,16 @@ class LinkedEntitiesSync:
         ]
 
     @callback
+    def _async_expected_state(self, entity_id: str) -> str | None:
+        """Return the on/off state a member has or was last asked for."""
+        current = self._hass.states.get(entity_id)
+        if current is None or current.state not in _ON_OFF:
+            return None
+        if commands := self._async_pending_commands(entity_id):
+            return commands[-1].state
+        return current.state
+
+    @callback
     def _async_consume_report(self, entity_id: str, state: str) -> bool:
         """Return if a state change is the report of a command sent from here."""
         if not (commands := self._async_pending_commands(entity_id)):
@@ -134,13 +154,12 @@ class LinkedEntitiesSync:
         for entity_id in self._entity_ids:
             if entity_id == source:
                 continue
-            current = self._hass.states.get(entity_id)
-            if current is None or current.state not in _ON_OFF:
+            if self._async_expected_state(entity_id) in (None, state):
                 continue
-            commands = self._async_pending_commands(entity_id)
-            if (commands[-1].state if commands else current.state) == state:
-                continue
-            self._commands[entity_id] = [*commands, _Command(state, expires)]
+            self._commands[entity_id] = [
+                *self._async_pending_commands(entity_id),
+                _Command(state, expires),
+            ]
             batches.setdefault(split_entity_id(entity_id)[0], []).append(entity_id)
 
         if batches:
@@ -159,11 +178,14 @@ class LinkedEntitiesSync:
         self, domain: str, service: str, entity_ids: list[str], context: Context
     ) -> None:
         """Call an action for the members of one domain."""
+        data: dict[str, Any] = {ATTR_ENTITY_ID: entity_ids}
+        if domain == LIGHT_DOMAIN and service == SERVICE_TURN_ON:
+            data.update(self._light_turn_on)
         try:
             await self._hass.services.async_call(
                 domain,
                 service,
-                {ATTR_ENTITY_ID: entity_ids},
+                data,
                 blocking=True,
                 context=context,
             )

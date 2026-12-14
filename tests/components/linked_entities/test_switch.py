@@ -95,3 +95,90 @@ async def test_disabled_switch(
     await async_report(hass, SOURCE, "on")
 
     assert summary(calls) == [("light.turn_on", [LIGHT]), ("fan.turn_on", [FAN])]
+
+
+# The actions of the switch domain are left alone: the link switch needs them
+TOGGLE = "input_boolean.wall"
+ALIGN_MEMBERS = [TOGGLE, LIGHT, FAN]
+ALIGN_DOMAINS = ("fan", "input_boolean", "light")
+
+
+async def async_setup_aligned_link(
+    hass: HomeAssistant, states: tuple[str, str, str]
+) -> list[ServiceCall]:
+    """Set up a link with the light as reference and record its calls."""
+    for entity_id, state in zip(ALIGN_MEMBERS, states, strict=True):
+        hass.states.async_set(entity_id, state)
+    calls = record_service_calls(hass, ALIGN_DOMAINS)
+    await async_setup_link(hass, ALIGN_MEMBERS, reference_entity=LIGHT)
+    return calls
+
+
+async def async_toggle_link(hass: HomeAssistant, *services: str) -> None:
+    """Call actions on the switch of the link and wait for the reaction."""
+    for service in services:
+        await hass.services.async_call(
+            "switch", service, {"entity_id": LINK}, blocking=True
+        )
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+@pytest.mark.parametrize(
+    ("states", "expected"),
+    [
+        pytest.param(
+            ("off", "on", "off"),
+            [("input_boolean.turn_on", [TOGGLE]), ("fan.turn_on", [FAN])],
+            id="on",
+        ),
+        pytest.param(
+            ("on", "off", "off"), [("input_boolean.turn_off", [TOGGLE])], id="off"
+        ),
+        pytest.param(("on", "unavailable", "off"), [], id="unavailable"),
+        pytest.param(("on", "unknown", "off"), [], id="unknown"),
+    ],
+)
+async def test_resume_aligns_with_reference(
+    hass: HomeAssistant,
+    states: tuple[str, str, str],
+    expected: list[tuple[str, list[str]]],
+) -> None:
+    """A resumed link copies the state of the reference, if it has one."""
+    calls = await async_setup_aligned_link(hass, states)
+
+    await async_toggle_link(hass, "turn_off", "turn_on")
+
+    assert summary(calls) == expected
+
+
+@pytest.mark.parametrize("restored", ["on", "off", "unavailable"])
+async def test_no_align_on_start(hass: HomeAssistant, restored: str) -> None:
+    """Restoring the switch is not resuming the link."""
+    mock_restore_cache(hass, [State(LINK, restored)])
+
+    calls = await async_setup_aligned_link(hass, ("off", "on", "off"))
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert calls == []
+
+
+async def test_no_align_without_a_pause(hass: HomeAssistant) -> None:
+    """Turning on a link which is already active aligns nothing."""
+    calls = await async_setup_aligned_link(hass, ("off", "on", "off"))
+
+    await async_toggle_link(hass, "turn_on")
+
+    assert calls == []
+
+
+async def test_align_expects_a_pending_state(hass: HomeAssistant) -> None:
+    """A reference yet to report a command counts with the commanded state."""
+    calls = await async_setup_aligned_link(hass, ("off", "off", "off"))
+    await async_report(hass, TOGGLE, "on")
+    calls.clear()
+    await async_toggle_link(hass, "turn_off")
+    await async_report(hass, TOGGLE, "off")
+
+    await async_toggle_link(hass, "turn_on")
+
+    assert summary(calls) == [("input_boolean.turn_on", [TOGGLE])]

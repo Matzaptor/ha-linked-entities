@@ -1,6 +1,7 @@
 """Fixtures for the Linked entities tests."""
 
 from collections.abc import Sequence
+from typing import Any
 
 import pytest
 
@@ -16,13 +17,16 @@ LINK = "switch.hallway"
 
 
 async def async_setup_link(
-    hass: HomeAssistant, entities: Sequence[str] = MEMBERS, title: str = "Hallway"
+    hass: HomeAssistant,
+    entities: Sequence[str] = MEMBERS,
+    title: str = "Hallway",
+    **options: Any,
 ) -> MockConfigEntry:
     """Set up a link between entities."""
     entry = MockConfigEntry(
         domain=DOMAIN,
         title=title,
-        options={"name": title, "entities": list(entities)},
+        options={"name": title, "entities": list(entities), **options},
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -38,15 +42,18 @@ async def async_report(
     await hass.async_block_till_done(wait_background_tasks=True)
 
 
-def record_service_calls(hass: HomeAssistant) -> list[ServiceCall]:
-    """Replace the on/off actions of the supported domains with a recorder."""
+def record_service_calls(
+    hass: HomeAssistant,
+    domains: Sequence[str] = ("fan", "input_boolean", "light", "switch"),
+) -> list[ServiceCall]:
+    """Replace the on/off actions of the domains with a recorder."""
     calls: list[ServiceCall] = []
 
     @callback
     def record(call: ServiceCall) -> None:
         calls.append(call)
 
-    for domain in ("fan", "input_boolean", "light", "switch"):
+    for domain in domains:
         for service in ("turn_on", "turn_off"):
             hass.services.async_register(domain, service, record)
     return calls

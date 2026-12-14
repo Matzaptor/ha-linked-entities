@@ -22,19 +22,30 @@ Home Assistant 2026.12.2 or newer.
 2. Select **Create helper** > **Linked entities**.
 3. Give the link a name and pick its entities.
 
-Each entity can be in one link only. To change the members, open the options of the helper.
+Each entity can be in one link only. To change a link, open the options of the helper.
+
+### Optional settings
+
+| Setting | What it does |
+|---|---|
+| Reference entity | When a paused link is resumed, the other members take its state. It must be one of the members. |
+| Light turn-on settings | Brightness, and either a color temperature or a color, used when the link turns a light on. |
+
+The turn-on settings are for lights turned on by another member, such as a wall switch. A light turned on directly keeps what you chose, and the switches follow it. Leave the fields empty to turn lights on as they were last.
 
 If you already sync these entities with automations, disable those automations first.
 
 ## The link switch
 
-Each link adds one switch, named after the link. Turn it off to pause the link, for example from an automation that flashes a light as an alarm. Turning it back on does not align the members: the next change does.
+Each link adds one switch, named after the link. Turn it off to pause the link, for example from an automation that flashes a light as an alarm.
+
+When you turn it back on, the members take the state of the reference entity. Without a reference entity nothing changes until the next change of a member. A restart never aligns anything, and neither does a reference that is `unavailable` or `unknown`.
 
 It is a configuration entity, so it is not exposed to voice assistants by default. If you never need to pause a link, disable the entity: the link is then always active.
 
 ## Behavior
 
-- Only changes between on and off are copied. Brightness, color and fan speed are not.
+- Only changes between on and off are copied. Brightness, color and fan speed are not copied from one member to another.
 - Changes from or to `unavailable` or `unknown` are never copied, so a restart or a device reconnecting does not toggle anything.
 - After sending a command, the link waits up to 10 seconds for each member to report it. Such a report is not treated as a new change.
 - The last change wins.

@@ -5,8 +5,14 @@ from typing import Any, cast, override
 
 import probatio
 
-from homeassistant.const import CONF_ENTITIES, CONF_NAME
+from homeassistant.components.light import (
+    ATTR_BRIGHTNESS_PCT,
+    ATTR_COLOR_TEMP_KELVIN,
+    ATTR_RGB_COLOR,
+)
+from homeassistant.const import CONF_ENTITIES, CONF_NAME, PERCENTAGE, UnitOfTemperature
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers import entity_registry as er, selector
 from homeassistant.helpers.schema_config_entry_flow import (
     SchemaCommonFlowHandler,
@@ -17,18 +23,75 @@ from homeassistant.helpers.schema_config_entry_flow import (
     entity_selector_without_own_entities,
 )
 
-from .const import DOMAIN, SUPPORTED_DOMAINS
+from .const import CONF_REFERENCE_ENTITY, CONF_TURN_ON, DOMAIN, SUPPORTED_DOMAINS
 
+CONF_SET_COLOR = "set_color"
 MIN_ENTITIES = 2
 ENTITY_SELECTOR_CONFIG = selector.EntitySelectorConfig(
     domain=SUPPORTED_DOMAINS, multiple=True
 )
+REFERENCE_SELECTOR_CONFIG = selector.EntitySelectorConfig(domain=SUPPORTED_DOMAINS)
+
+
+def _number_box(minimum: int, maximum: int, unit: str) -> selector.NumberSelector:
+    """Return a number field which can be left or made empty."""
+    return selector.NumberSelector(
+        selector.NumberSelectorConfig(
+            min=minimum,
+            max=maximum,
+            mode=selector.NumberSelectorMode.BOX,
+            unit_of_measurement=unit,
+        )
+    )
+
+
+# A color picker cannot be emptied, so a toggle tells if the color is used
+TURN_ON_SCHEMA = probatio.Schema(
+    {
+        probatio.Optional(ATTR_BRIGHTNESS_PCT): _number_box(1, 100, PERCENTAGE),
+        probatio.Optional(ATTR_COLOR_TEMP_KELVIN): _number_box(
+            1000, 12000, UnitOfTemperature.KELVIN
+        ),
+        probatio.Optional(CONF_SET_COLOR): selector.BooleanSelector(),
+        probatio.Optional(ATTR_RGB_COLOR): selector.ColorRGBSelector(),
+    }
+)
+
+
+def _link_schema(
+    entities: selector.EntitySelector, reference: selector.EntitySelector
+) -> dict[probatio.Marker, Any]:
+    """Return the fields shared by the config and options flows."""
+    return {
+        probatio.Required(CONF_ENTITIES): entities,
+        probatio.Optional(CONF_REFERENCE_ENTITY): reference,
+        probatio.Optional(CONF_TURN_ON): section(TURN_ON_SCHEMA, {"collapsed": True}),
+    }
+
+
+def _clean_turn_on(turn_on: dict[str, Any]) -> dict[str, Any]:
+    """Return the turn-on settings in the form of the light action."""
+    set_color = turn_on.get(CONF_SET_COLOR, False)
+    if set_color and ATTR_COLOR_TEMP_KELVIN in turn_on:
+        raise SchemaFlowError("color_conflict")
+    if set_color and ATTR_RGB_COLOR not in turn_on:
+        raise SchemaFlowError("color_missing")
+
+    cleaned: dict[str, Any] = {
+        key: int(turn_on[key])
+        for key in (ATTR_BRIGHTNESS_PCT, ATTR_COLOR_TEMP_KELVIN)
+        if key in turn_on
+    }
+    if set_color:
+        cleaned[CONF_SET_COLOR] = True
+        cleaned[ATTR_RGB_COLOR] = turn_on[ATTR_RGB_COLOR]
+    return cleaned
 
 
 async def _validate_entities(
     handler: SchemaCommonFlowHandler, user_input: dict[str, Any]
 ) -> dict[str, Any]:
-    """Require two or more entities which are not part of another link."""
+    """Check the members, the reference and the turn-on settings."""
     flow = handler.parent_handler
     registry = er.async_get(flow.hass)
 
@@ -53,18 +116,26 @@ async def _validate_entities(
         if entities & resolve(entry.options[CONF_ENTITIES]):
             raise SchemaFlowError("already_linked")
 
-    return user_input
+    reference = user_input.get(CONF_REFERENCE_ENTITY)
+    if reference and not resolve([reference]) <= entities:
+        raise SchemaFlowError("reference_not_member")
+
+    cleaned = {**user_input}
+    if turn_on := _clean_turn_on(cleaned.pop(CONF_TURN_ON, {})):
+        cleaned[CONF_TURN_ON] = turn_on
+    return cleaned
 
 
 async def _options_schema(handler: SchemaCommonFlowHandler) -> probatio.Schema:
     """Return the options schema, without the switch of the link itself."""
+    options_flow = cast(SchemaOptionsFlowHandler, handler.parent_handler)
     return probatio.Schema(
-        {
-            probatio.Required(CONF_ENTITIES): entity_selector_without_own_entities(
-                cast(SchemaOptionsFlowHandler, handler.parent_handler),
-                ENTITY_SELECTOR_CONFIG,
-            )
-        }
+        _link_schema(
+            entity_selector_without_own_entities(options_flow, ENTITY_SELECTOR_CONFIG),
+            entity_selector_without_own_entities(
+                options_flow, REFERENCE_SELECTOR_CONFIG
+            ),
+        )
     )
 
 
@@ -73,8 +144,9 @@ CONFIG_FLOW = {
         probatio.Schema(
             {
                 probatio.Required(CONF_NAME): selector.TextSelector(),
-                probatio.Required(CONF_ENTITIES): selector.EntitySelector(
-                    ENTITY_SELECTOR_CONFIG
+                **_link_schema(
+                    selector.EntitySelector(ENTITY_SELECTOR_CONFIG),
+                    selector.EntitySelector(REFERENCE_SELECTOR_CONFIG),
                 ),
             }
         ),

@@ -7,6 +7,9 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "linked_entities"
 
+CONF_REFERENCE_ENTITY: Final = "reference_entity"
+CONF_TURN_ON: Final = "turn_on"
+
 # How long a member has to report the state it was asked for
 PENDING_TIMEOUT: Final = timedelta(seconds=10)
 

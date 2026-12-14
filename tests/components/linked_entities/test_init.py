@@ -1,5 +1,7 @@
 """Tests for setting up, changing and removing links."""
 
+import pytest
+
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import entity_registry as er
@@ -57,8 +59,18 @@ async def test_removed_member(hass: HomeAssistant, calls: list[ServiceCall]) -> 
     assert summary(calls) == [("fan.turn_on", [FAN])]
 
 
+@pytest.mark.parametrize(
+    ("reference", "stored"),
+    [
+        pytest.param("light.ceiling", "light.renamed", id="renamed_reference"),
+        pytest.param(SOURCE, SOURCE, id="other_reference"),
+    ],
+)
 async def test_renamed_member(
-    hass: HomeAssistant, entity_registry: er.EntityRegistry
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    reference: str,
+    stored: str,
 ) -> None:
     """A member with a new entity id stays in the link."""
     member = entity_registry.async_get_or_create(
@@ -66,7 +78,9 @@ async def test_renamed_member(
     ).entity_id
     for entity_id in (SOURCE, member, FAN):
         hass.states.async_set(entity_id, "off")
-    link = await async_setup_link(hass, [SOURCE, member, FAN])
+    link = await async_setup_link(
+        hass, [SOURCE, member, FAN], reference_entity=reference
+    )
 
     # Other registry changes leave the link alone
     entity_registry.async_update_entity(member, name="Ceiling")
@@ -79,6 +93,7 @@ async def test_renamed_member(
     await async_report(hass, SOURCE, "on")
 
     assert link.options["entities"] == [SOURCE, "light.renamed", FAN]
+    assert link.options["reference_entity"] == stored
     assert summary(calls) == [
         ("light.turn_on", ["light.renamed"]),
         ("fan.turn_on", [FAN]),

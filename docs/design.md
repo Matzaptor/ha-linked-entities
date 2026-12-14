@@ -31,6 +31,14 @@ The context of each command is still a child of the context of the change that c
 
 While a state is expected from a member, a change of that member cannot be told apart from the report. A device that reports only the last of several quick commands leaves entries behind until they expire.
 
+## Aligning on resume
+
+The members of a link are equals, so there is no state to restore without being told which one to trust. The reference entity is that member. Only turning the switch from off to on aligns: restoring its state at startup does not, because members may still be `unknown`.
+
+## Turn-on settings
+
+They are added to the `light.turn_on` call of the link and nowhere else. A light that was already turned on by someone else is never called, so it keeps its settings. Home Assistant drops what a light does not support.
+
 ## Entity ids
 
-Members are stored as entity ids. A renamed member is updated in the options. A removed one stays listed, so that it works again if it comes back.
+Members are stored as entity ids. A renamed member or reference is updated in the options. A removed one stays listed, so that it works again if it comes back.

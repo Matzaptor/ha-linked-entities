@@ -7,33 +7,75 @@
         "description": "Turning one of the entities on or off does the same to all the others.",
         "data": {
           "name": "Name",
-          "entities": "Entities"
+          "entities": "Entities",
+          "reference_entity": "Reference entity"
         },
         "data_description": {
           "name": "Name of the link and of the switch that pauses it.",
-          "entities": "Two or more switches, lights, fans or toggles. An entity can only be in one link."
+          "entities": "Two or more switches, lights, fans or toggles. An entity can only be in one link.",
+          "reference_entity": "Optional. When the link is resumed with its switch, the other entities take the state of this one."
+        },
+        "sections": {
+          "turn_on": {
+            "name": "Light turn-on settings",
+            "description": "Used when the link turns a light on, for example from a wall switch. A light turned on directly keeps its own settings. Leave empty to use the last settings of the light.",
+            "data": {
+              "brightness_pct": "Brightness",
+              "color_temp_kelvin": "Color temperature",
+              "set_color": "Use a color",
+              "rgb_color": "Color"
+            },
+            "data_description": {
+              "set_color": "Cannot be combined with a color temperature.",
+              "rgb_color": "Used only if the option above is on."
+            }
+          }
         }
       }
     },
     "error": {
       "already_linked": "One of the entities is already in another link.",
-      "min_entities": "Select at least two entities."
+      "color_conflict": "Choose a color temperature or a color, not both.",
+      "color_missing": "Pick a color or turn off \"Use a color\".",
+      "min_entities": "Select at least two entities.",
+      "reference_not_member": "The reference entity must be one of the entities of the link."
     }
   },
   "options": {
     "step": {
       "init": {
         "data": {
-          "entities": "Entities"
+          "entities": "Entities",
+          "reference_entity": "Reference entity"
         },
         "data_description": {
-          "entities": "Two or more switches, lights, fans or toggles. An entity can only be in one link."
+          "entities": "Two or more switches, lights, fans or toggles. An entity can only be in one link.",
+          "reference_entity": "Optional. When the link is resumed with its switch, the other entities take the state of this one."
+        },
+        "sections": {
+          "turn_on": {
+            "name": "Light turn-on settings",
+            "description": "Used when the link turns a light on, for example from a wall switch. A light turned on directly keeps its own settings. Leave empty to use the last settings of the light.",
+            "data": {
+              "brightness_pct": "Brightness",
+              "color_temp_kelvin": "Color temperature",
+              "set_color": "Use a color",
+              "rgb_color": "Color"
+            },
+            "data_description": {
+              "set_color": "Cannot be combined with a color temperature.",
+              "rgb_color": "Used only if the option above is on."
+            }
+          }
         }
       }
     },
     "error": {
       "already_linked": "One of the entities is already in another link.",
-      "min_entities": "Select at least two entities."
+      "color_conflict": "Choose a color temperature or a color, not both.",
+      "color_missing": "Pick a color or turn off \"Use a color\".",
+      "min_entities": "Select at least two entities.",
+      "reference_not_member": "The reference entity must be one of the entities of the link."
     }
   }
 }
