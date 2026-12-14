@@ -157,6 +157,31 @@ card:
       entity_id: script.stairs_automatic
 ```
 
+## One button for several lights
+
+A cellar with two lamps and a button at the top of the stairs: the button turns on one lamp, turns both off, and shows whether either is on. Each lamp can still be in a link with its own switches.
+
+Create a **Template** > **Light** helper with these fields, the last one under the additional options:
+
+```yaml
+state: >-
+  {{ is_state('light.cellar_east', 'on') or is_state('light.cellar_west', 'on') }}
+turn_on:
+  - action: light.turn_on
+    target:
+      entity_id: light.cellar_east
+turn_off:
+  - action: light.turn_off
+    target:
+      entity_id:
+        - light.cellar_east
+        - light.cellar_west
+availability: >-
+  {{ has_value('light.cellar_east') or has_value('light.cellar_west') }}
+```
+
+Then link the template light and the button. If the button may turn both lamps on, a light group does the same without templates.
+
 ## Flashing a linked light without clicking the switches
 
 An alarm which blinks a linked lamp would also blink every switch. Pause the link while it runs.

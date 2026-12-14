@@ -62,7 +62,7 @@ It is a configuration entity, so it is not exposed to voice assistants by defaul
 
 ## Examples
 
-[docs/examples.md](docs/examples.md) shows complete setups: several switches for one light, an inverted indicator, water leak sensors, and a motion light with a manual mode.
+[docs/examples.md](docs/examples.md) shows complete setups: several switches for one light, an inverted indicator, water leak sensors, one button for several lights, and a motion light with a manual mode.
 
 ## Behavior
 
