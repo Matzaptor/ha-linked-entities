@@ -60,6 +60,10 @@ When you turn it back on, the members take the state of the reference entity. Wi
 
 It is a configuration entity, so it is not exposed to voice assistants by default. If you never need to pause a link, disable the entity: the link is then always active.
 
+## Examples
+
+[docs/examples.md](docs/examples.md) shows complete setups: several switches for one light, an inverted indicator, water leak sensors, and a motion light with a manual mode.
+
 ## Behavior
 
 - Only changes between on and off are copied. Brightness, color and fan speed are not copied from one member to another.
