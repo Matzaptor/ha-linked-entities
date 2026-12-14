@@ -7,6 +7,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "linked_entities"
 
+CONF_INVERTED: Final = "inverted"
 CONF_REFERENCE_ENTITY: Final = "reference_entity"
 CONF_SENSOR_HOLD: Final = "sensor_hold"
 CONF_SENSORS: Final = "sensors"

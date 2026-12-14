@@ -9,7 +9,13 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_entity_registry_updated_event
 
-from .const import CONF_REFERENCE_ENTITY, CONF_SENSOR_HOLD, CONF_SENSORS, CONF_TURN_ON
+from .const import (
+    CONF_INVERTED,
+    CONF_REFERENCE_ENTITY,
+    CONF_SENSOR_HOLD,
+    CONF_SENSORS,
+    CONF_TURN_ON,
+)
 from .sync import LinkedEntitiesSync
 
 PLATFORMS = [Platform.SWITCH]
@@ -37,12 +43,16 @@ async def async_setup_entry(
     sensor_ids = er.async_validate_entity_ids(
         registry, entry.options.get(CONF_SENSORS, [])
     )
+    inverted = er.async_validate_entity_ids(
+        registry, entry.options.get(CONF_INVERTED, [])
+    )
     sync = LinkedEntitiesSync(
         hass,
         entity_ids,
         is_enabled=lambda: entry.runtime_data.enabled,
         light_turn_on=entry.options.get(CONF_TURN_ON, {}),
         sensor_ids=sensor_ids,
+        inverted=set(inverted),
         sensor_hold=timedelta(minutes=entry.options.get(CONF_SENSOR_HOLD, 0)),
     )
     entry.runtime_data = LinkedEntitiesData(
@@ -60,7 +70,7 @@ async def async_setup_entry(
             return
         renamed = {event.data["old_entity_id"]: event.data["entity_id"]}
         options = {**entry.options}
-        for key in (CONF_ENTITIES, CONF_SENSORS):
+        for key in (CONF_ENTITIES, CONF_INVERTED, CONF_SENSORS):
             if key in options:
                 options[key] = [renamed.get(item, item) for item in options[key]]
         if reference := options.get(CONF_REFERENCE_ENTITY):

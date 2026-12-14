@@ -174,6 +174,16 @@ async def test_turn_on_color(
     ("user_input", "error"),
     [
         pytest.param(
+            {"inverted": ["light.other"]},
+            "inverted_not_member",
+            id="inverted_not_member",
+        ),
+        pytest.param(
+            {"reference_entity": LIGHT, "inverted": [LIGHT]},
+            "reference_inverted",
+            id="reference_inverted",
+        ),
+        pytest.param(
             {"reference_entity": "light.other"},
             "reference_not_member",
             id="reference_not_member",
@@ -256,3 +266,19 @@ async def test_hold_without_sensors(hass: HomeAssistant) -> None:
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "hold_without_sensors"}
+
+
+async def test_inverted(hass: HomeAssistant) -> None:
+    """Inverted members are stored."""
+    result = await async_submit_user_step(
+        hass,
+        {
+            "name": "Hallway",
+            "entities": MEMBERS,
+            "reference_entity": LIGHT,
+            "inverted": [SOURCE],
+        },
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"]["inverted"] == [SOURCE]

@@ -10,14 +10,16 @@
           "entities": "Entities",
           "reference_entity": "Reference entity",
           "sensors": "Sensors",
-          "sensor_hold": "Ignore sensors after a manual change"
+          "sensor_hold": "Ignore sensors after a manual change",
+          "inverted": "Inverted entities"
         },
         "data_description": {
           "name": "Name of the link and of the switch that pauses it.",
           "entities": "Two or more switches, lights, fans or toggles. An entity can only be in one link.",
           "reference_entity": "Optional. When the link is resumed with its switch, the other entities take the state of this one.",
           "sensors": "Optional. When one turns on, the entities are turned on; when all are off, they are turned off.",
-          "sensor_hold": "Optional. After you turn an entity on or off yourself, the sensors are ignored for this long. Sensor activity starts the count again."
+          "sensor_hold": "Optional. After you turn an entity on or off yourself, the sensors are ignored for this long. Sensor activity starts the count again.",
+          "inverted": "Optional. These are kept in the opposite state: off while the others are on. Useful for a switch whose indicator light works the other way round."
         },
         "sections": {
           "turn_on": {
@@ -42,7 +44,9 @@
       "color_conflict": "Choose a color temperature or a color, not both.",
       "color_missing": "Pick a color or turn off \"Use a color\".",
       "hold_without_sensors": "Select at least one sensor, or leave the time empty.",
+      "inverted_not_member": "An inverted entity must be one of the entities of the link.",
       "min_entities": "Select at least two entities.",
+      "reference_inverted": "The reference entity cannot be inverted.",
       "reference_not_member": "The reference entity must be one of the entities of the link."
     }
   },
@@ -53,13 +57,15 @@
           "entities": "Entities",
           "reference_entity": "Reference entity",
           "sensors": "Sensors",
-          "sensor_hold": "Ignore sensors after a manual change"
+          "sensor_hold": "Ignore sensors after a manual change",
+          "inverted": "Inverted entities"
         },
         "data_description": {
           "entities": "Two or more switches, lights, fans or toggles. An entity can only be in one link.",
           "reference_entity": "Optional. When the link is resumed with its switch, the other entities take the state of this one.",
           "sensors": "Optional. When one turns on, the entities are turned on; when all are off, they are turned off.",
-          "sensor_hold": "Optional. After you turn an entity on or off yourself, the sensors are ignored for this long. Sensor activity starts the count again."
+          "sensor_hold": "Optional. After you turn an entity on or off yourself, the sensors are ignored for this long. Sensor activity starts the count again.",
+          "inverted": "Optional. These are kept in the opposite state: off while the others are on. Useful for a switch whose indicator light works the other way round."
         },
         "sections": {
           "turn_on": {
@@ -84,7 +90,9 @@
       "color_conflict": "Choose a color temperature or a color, not both.",
       "color_missing": "Pick a color or turn off \"Use a color\".",
       "hold_without_sensors": "Select at least one sensor, or leave the time empty.",
+      "inverted_not_member": "An inverted entity must be one of the entities of the link.",
       "min_entities": "Select at least two entities.",
+      "reference_inverted": "The reference entity cannot be inverted.",
       "reference_not_member": "The reference entity must be one of the entities of the link."
     }
   }

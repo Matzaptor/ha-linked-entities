@@ -31,6 +31,7 @@ from homeassistant.helpers.schema_config_entry_flow import (
 )
 
 from .const import (
+    CONF_INVERTED,
     CONF_REFERENCE_ENTITY,
     CONF_SENSOR_HOLD,
     CONF_SENSORS,
@@ -83,6 +84,7 @@ def _link_schema(
     return {
         probatio.Required(CONF_ENTITIES): entities,
         probatio.Optional(CONF_REFERENCE_ENTITY): reference,
+        probatio.Optional(CONF_INVERTED): entities,
         probatio.Optional(CONF_SENSORS): SENSOR_SELECTOR,
         probatio.Optional(CONF_SENSOR_HOLD): _number_box(1, 1440, UnitOfTime.MINUTES),
         probatio.Optional(CONF_TURN_ON): section(TURN_ON_SCHEMA, {"collapsed": True}),
@@ -111,7 +113,7 @@ def _clean_turn_on(turn_on: dict[str, Any]) -> dict[str, Any]:
 async def _validate_entities(
     handler: SchemaCommonFlowHandler, user_input: dict[str, Any]
 ) -> dict[str, Any]:
-    """Check the members, the reference and the turn-on settings."""
+    """Check the settings of a link and drop the empty ones."""
     flow = handler.parent_handler
     registry = er.async_get(flow.hass)
 
@@ -140,7 +142,15 @@ async def _validate_entities(
     if reference and not resolve([reference]) <= entities:
         raise SchemaFlowError("reference_not_member")
 
+    inverted = resolve(user_input.get(CONF_INVERTED, []))
+    if not inverted <= entities:
+        raise SchemaFlowError("inverted_not_member")
+    if reference and resolve([reference]) <= inverted:
+        raise SchemaFlowError("reference_inverted")
+
     cleaned = {**user_input}
+    if not inverted:
+        cleaned.pop(CONF_INVERTED, None)
     if not cleaned.get(CONF_SENSORS):
         cleaned.pop(CONF_SENSORS, None)
     if CONF_SENSOR_HOLD in cleaned:

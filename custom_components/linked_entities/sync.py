@@ -1,6 +1,6 @@
 """Keep the on/off state of a set of entities in sync."""
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
@@ -32,6 +32,7 @@ from .const import PENDING_TIMEOUT
 _LOGGER = logging.getLogger(__name__)
 
 _ON_OFF = (STATE_ON, STATE_OFF)
+_OPPOSITE = {STATE_ON: STATE_OFF, STATE_OFF: STATE_ON}
 
 
 @dataclass(slots=True)
@@ -44,6 +45,8 @@ class _Command:
 
 class LinkedEntitiesSync:
     """Send the on/off changes of one member to all the others.
+
+    An inverted member is kept in the opposite state of the other members.
 
     A state change is either the report of a command sent from here or a new
     change to propagate. Contexts cannot tell them apart: an entity keeps the
@@ -61,6 +64,7 @@ class LinkedEntitiesSync:
         light_turn_on: Mapping[str, Any],
         sensor_ids: Sequence[str] = (),
         sensor_hold: timedelta = timedelta(),
+        inverted: Collection[str] = (),
     ) -> None:
         """Initialize the synchronization."""
         self._hass = hass
@@ -69,6 +73,7 @@ class LinkedEntitiesSync:
         self._light_turn_on = light_turn_on
         self._sensor_ids = sensor_ids
         self._sensor_hold = sensor_hold
+        self._inverted = inverted
         # Set while a change made by hand keeps the sensors out
         self._cancel_hold: CALLBACK_TYPE | None = None
         # Oldest first
@@ -101,7 +106,9 @@ class LinkedEntitiesSync:
     def async_align(self, reference: str, context: Context) -> None:
         """Ask the other members for the state of the reference."""
         if (state := self._async_expected_state(reference)) is not None:
-            self._async_propagate(reference, state, context)
+            self._async_propagate(
+                reference, self._async_translate(reference, state), context
+            )
 
     @callback
     def _async_state_changed(self, event: Event[EventStateChangedData]) -> None:
@@ -129,7 +136,16 @@ class LinkedEntitiesSync:
         if self._is_enabled():
             if self._sensor_ids and self._sensor_hold:
                 self._async_start_hold()
-            self._async_propagate(entity_id, new_state.state, new_state.context)
+            self._async_propagate(
+                entity_id,
+                self._async_translate(entity_id, new_state.state),
+                new_state.context,
+            )
+
+    @callback
+    def _async_translate(self, entity_id: str, state: str) -> str:
+        """Convert between the state of a member and the state of the link."""
+        return _OPPOSITE[state] if entity_id in self._inverted else state
 
     @callback
     def _async_sensor_changed(self, event: Event[EventStateChangedData]) -> None:
@@ -229,26 +245,36 @@ class LinkedEntitiesSync:
 
     @callback
     def _async_propagate(self, source: str, state: str, context: Context) -> None:
-        """Ask the other members for the state of the source."""
+        """Ask the members other than the source for the state of the link."""
         expires = dt_util.utcnow() + PENDING_TIMEOUT
-        batches: dict[str, list[str]] = {}
+        batches: dict[tuple[str, str], list[str]] = {}
 
         for entity_id in self._entity_ids:
             if entity_id == source:
                 continue
-            if self._async_expected_state(entity_id) in (None, state):
+            target = self._async_translate(entity_id, state)
+            if self._async_expected_state(entity_id) in (None, target):
                 continue
             self._commands[entity_id] = [
                 *self._async_pending_commands(entity_id),
-                _Command(state, expires),
+                _Command(target, expires),
             ]
-            batches.setdefault(split_entity_id(entity_id)[0], []).append(entity_id)
+            service = SERVICE_TURN_ON if target == STATE_ON else SERVICE_TURN_OFF
+            domain = split_entity_id(entity_id)[0]
+            batches.setdefault((domain, service), []).append(entity_id)
 
         if batches:
-            _LOGGER.debug("%s turned %s, updating %s", source, state, batches)
+            _LOGGER.debug(
+                "%s turned %s, updating %s",
+                source,
+                state,
+                {
+                    f"{domain}.{service}": ids
+                    for (domain, service), ids in batches.items()
+                },
+            )
 
-        service = SERVICE_TURN_ON if state == STATE_ON else SERVICE_TURN_OFF
-        for domain, entity_ids in batches.items():
+        for (domain, service), entity_ids in batches.items():
             self._hass.async_create_background_task(
                 self._async_call(
                     domain, service, entity_ids, Context(parent_id=context.id)

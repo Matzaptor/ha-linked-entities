@@ -29,6 +29,7 @@ Each entity can be in one link only. To change a link, open the options of the h
 | Setting | What it does |
 |---|---|
 | Reference entity | When a paused link is resumed, the other members take its state. It must be one of the members. |
+| Inverted entities | Members kept in the opposite state of the others. The reference entity cannot be one. |
 | Sensors | Binary sensors, such as motion or water leak sensors, which turn the members on and off. |
 | Ignore sensors after a manual change | Minutes during which the sensors have no say after you operated a member yourself. |
 | Light turn-on settings | Brightness, and either a color temperature or a color, used when the link turns a light on. |
@@ -36,6 +37,10 @@ Each entity can be in one link only. To change a link, open the options of the h
 The turn-on settings are for lights turned on by another member, such as a wall switch. A light turned on directly keeps what you chose, and the switches follow it. Leave the fields empty to turn lights on as they were last.
 
 If you already sync these entities with automations, disable those automations first.
+
+## Inverted entities
+
+An inverted member is off while the others are on. This works both ways: operating it does the opposite to the others, and turning another member on turns it off. A typical use is a wall switch whose indicator light is on while the switch is off, and cannot be configured.
 
 ## Sensors
 
@@ -83,7 +88,7 @@ data:
   custom_components.linked_entities: debug
 ```
 
-The log then shows lines such as `switch.hallway turned on, updating {'light': ['light.hallway']}`.
+The log then shows lines such as `switch.hallway turned on, updating {'light.turn_on': ['light.hallway']}`.
 
 ## Development
 

@@ -35,6 +35,10 @@ While a state is expected from a member, a change of that member cannot be told 
 
 The members of a link are equals, so there is no state to restore without being told which one to trust. The reference entity is that member. Only turning the switch from off to on aligns: restoring its state at startup does not, because members may still be `unknown`.
 
+## Inverted members
+
+The link has one logical state. An inverted member translates it on the way in and on the way out; expected states are kept as the member reports them.
+
 ## Sensors
 
 A sensor is an input, not a member: it is never commanded. A change of a member which is not the report of a command is, by definition, made by someone else, so it starts the hold. The link needs no help from contexts or helpers to know that.
