@@ -30,7 +30,7 @@ If you already sync these entities with automations, disable those automations f
 
 Each link adds one switch, named after the link. Turn it off to pause the link, for example from an automation that flashes a light as an alarm. Turning it back on does not align the members: the next change does.
 
-It is a configuration entity, so it is not exposed to voice assistants by default.
+It is a configuration entity, so it is not exposed to voice assistants by default. If you never need to pause a link, disable the entity: the link is then always active.
 
 ## Behavior
 

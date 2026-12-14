@@ -77,3 +77,21 @@ async def test_restore(hass: HomeAssistant, restored: str, expected_calls: int) 
     await async_report(hass, SOURCE, "on")
 
     assert len(calls) == expected_calls
+
+
+async def test_disabled_switch(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry, link: MockConfigEntry
+) -> None:
+    """A link whose switch is disabled is always active, also if it was paused."""
+    await hass.services.async_call(
+        "switch", "turn_off", {"entity_id": LINK}, blocking=True
+    )
+    entity_registry.async_update_entity(LINK, disabled_by=er.RegistryEntryDisabler.USER)
+    assert await hass.config_entries.async_reload(link.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(LINK) is None
+    calls = record_service_calls(hass)
+
+    await async_report(hass, SOURCE, "on")
+
+    assert summary(calls) == [("light.turn_on", [LIGHT]), ("fan.turn_on", [FAN])]
