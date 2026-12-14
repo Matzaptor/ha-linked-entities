@@ -1,0 +1,18 @@
+"""Constants for the Linked entities integration."""
+
+from datetime import timedelta
+from typing import Final
+
+from homeassistant.const import Platform
+
+DOMAIN: Final = "linked_entities"
+
+# How long a member has to report the state it was asked for
+PENDING_TIMEOUT: Final = timedelta(seconds=10)
+
+SUPPORTED_DOMAINS: Final = [
+    Platform.FAN,
+    "input_boolean",
+    Platform.LIGHT,
+    Platform.SWITCH,
+]

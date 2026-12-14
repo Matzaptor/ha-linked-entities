@@ -1,0 +1,39 @@
+{
+  "title": "Entità collegate",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Entità collegate",
+        "description": "Accendendo o spegnendo una delle entità, tutte le altre fanno lo stesso.",
+        "data": {
+          "name": "Nome",
+          "entities": "Entità"
+        },
+        "data_description": {
+          "name": "Nome del collegamento e dell'interruttore che lo mette in pausa.",
+          "entities": "Due o più interruttori, luci, ventole o interruttori virtuali. Un'entità può stare in un solo collegamento."
+        }
+      }
+    },
+    "error": {
+      "already_linked": "Una delle entità è già in un altro collegamento.",
+      "min_entities": "Seleziona almeno due entità."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "entities": "Entità"
+        },
+        "data_description": {
+          "entities": "Due o più interruttori, luci, ventole o interruttori virtuali. Un'entità può stare in un solo collegamento."
+        }
+      }
+    },
+    "error": {
+      "already_linked": "Una delle entità è già in un altro collegamento.",
+      "min_entities": "Seleziona almeno due entità."
+    }
+  }
+}

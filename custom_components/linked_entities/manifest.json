@@ -1,0 +1,12 @@
+{
+  "domain": "linked_entities",
+  "name": "Linked entities",
+  "codeowners": ["@Matzaptor"],
+  "config_flow": true,
+  "documentation": "https://github.com/Matzaptor/ha-linked-entities",
+  "integration_type": "helper",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Matzaptor/ha-linked-entities/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

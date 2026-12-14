@@ -1,0 +1,123 @@
+"""Tests for the config and options flows."""
+
+from typing import Any
+
+import pytest
+
+from custom_components.linked_entities.const import DOMAIN
+from homeassistant.config_entries import SOURCE_USER
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from pytest_homeassistant.common import MockConfigEntry
+
+from .conftest import FAN, LIGHT, LINK, MEMBERS, SOURCE, async_setup_link
+
+
+async def async_submit_user_step(
+    hass: HomeAssistant, user_input: dict[str, Any]
+) -> Any:
+    """Start a config flow and submit the form."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] is None
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], user_input
+    )
+    await hass.async_block_till_done()
+    return result
+
+
+async def test_create(hass: HomeAssistant) -> None:
+    """A link is created with the name as title."""
+    result = await async_submit_user_step(
+        hass, {"name": "Hallway", "entities": MEMBERS}
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Hallway"
+    assert result["options"] == {"name": "Hallway", "entities": MEMBERS}
+    assert hass.states.get(LINK)
+
+
+@pytest.mark.parametrize(
+    "entities",
+    [
+        pytest.param([], id="none"),
+        pytest.param([SOURCE], id="one"),
+        pytest.param([SOURCE, SOURCE], id="duplicate"),
+    ],
+)
+async def test_min_entities(hass: HomeAssistant, entities: list[str]) -> None:
+    """A link needs two different entities."""
+    result = await async_submit_user_step(
+        hass, {"name": "Hallway", "entities": entities}
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "min_entities"}
+
+
+async def test_already_linked(hass: HomeAssistant, link: MockConfigEntry) -> None:
+    """An entity can only be in one link."""
+    result = await async_submit_user_step(
+        hass, {"name": "Other", "entities": ["switch.other", LIGHT]}
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "already_linked"}
+
+
+async def test_second_link(hass: HomeAssistant, link: MockConfigEntry) -> None:
+    """Links with different entities can exist side by side."""
+    result = await async_submit_user_step(
+        hass, {"name": "Other", "entities": ["switch.other", "light.other"]}
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_options(hass: HomeAssistant, link: MockConfigEntry) -> None:
+    """Members can be changed, keeping the current ones allowed."""
+    result = await hass.config_entries.options.async_init(link.entry_id)
+    assert result["type"] is FlowResultType.FORM
+    schema = result["data_schema"]
+    assert schema
+    assert schema.schema["entities"].config["exclude_entities"] == [LINK]
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"entities": [SOURCE, FAN]}
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert link.options == {"name": "Hallway", "entities": [SOURCE, FAN]}
+    assert link.title == "Hallway"
+
+
+@pytest.mark.parametrize(
+    ("entities", "error"),
+    [
+        pytest.param([SOURCE], "min_entities", id="min_entities"),
+        pytest.param([SOURCE, "switch.other"], "already_linked", id="already_linked"),
+    ],
+)
+async def test_options_errors(
+    hass: HomeAssistant,
+    link: MockConfigEntry,
+    entities: list[str],
+    error: str,
+) -> None:
+    """The options are validated like the initial configuration."""
+    await async_setup_link(hass, ["switch.other", "switch.another"], "Other")
+    result = await hass.config_entries.options.async_init(link.entry_id)
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"entities": entities}
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": error}
+    assert link.options["entities"] == MEMBERS

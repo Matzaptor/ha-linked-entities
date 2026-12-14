@@ -1,0 +1,39 @@
+{
+  "title": "Linked entities",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Linked entities",
+        "description": "Turning one of the entities on or off does the same to all the others.",
+        "data": {
+          "name": "Name",
+          "entities": "Entities"
+        },
+        "data_description": {
+          "name": "Name of the link and of the switch that pauses it.",
+          "entities": "Two or more switches, lights, fans or toggles. An entity can only be in one link."
+        }
+      }
+    },
+    "error": {
+      "already_linked": "One of the entities is already in another link.",
+      "min_entities": "Select at least two entities."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "entities": "Entities"
+        },
+        "data_description": {
+          "entities": "Two or more switches, lights, fans or toggles. An entity can only be in one link."
+        }
+      }
+    },
+    "error": {
+      "already_linked": "One of the entities is already in another link.",
+      "min_entities": "Select at least two entities."
+    }
+  }
+}

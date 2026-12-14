@@ -1,0 +1,5 @@
+# Keep the Home Assistant version in line with hacs.json
+pytest-homeassistant==2026.12.2
+pytest-cov==7.1.0
+mypy==2.4.1
+ruff==0.17.7
