@@ -143,6 +143,9 @@ class LinkedEntitiesSync:
             self._commands[entity_id] = [*commands, _Command(state, expires)]
             batches.setdefault(split_entity_id(entity_id)[0], []).append(entity_id)
 
+        if batches:
+            _LOGGER.debug("%s turned %s, updating %s", source, state, batches)
+
         service = SERVICE_TURN_ON if state == STATE_ON else SERVICE_TURN_OFF
         for domain, entity_ids in batches.items():
             self._hass.async_create_background_task(

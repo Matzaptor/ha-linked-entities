@@ -34,6 +34,7 @@ TURN_OFF = [("light.turn_off", [LIGHT]), ("fan.turn_off", [FAN])]
 )
 async def test_change_is_propagated(
     hass: HomeAssistant,
+    caplog: pytest.LogCaptureFixture,
     initial: str,
     new: str,
     expected: list[tuple[str, list[str]]],
@@ -49,6 +50,7 @@ async def test_change_is_propagated(
 
     assert summary(calls) == expected
     assert [call.context.parent_id for call in calls] == [context.id, context.id]
+    assert f"{SOURCE} turned {new}, updating" in caplog.text
 
 
 @pytest.mark.parametrize("source", MEMBERS)

@@ -1,0 +1,36 @@
+# Design
+
+## Parts
+
+| File | Responsibility |
+|---|---|
+| `sync.py` | The synchronization. Knows entity ids and states, nothing about config entries or entities of this integration. |
+| `__init__.py` | Starts the synchronization for a config entry and follows renamed members. |
+| `switch.py` | The switch that pauses a link. |
+| `config_flow.py` | Creating and editing a link. |
+
+## Telling a report from a new change
+
+Every state change of a member is either the answer to a command the link sent, which must be ignored, or a change to copy.
+
+The state context cannot decide this:
+
+- An entity keeps the context of the last command for a few seconds (`CONTEXT_RECENT_TIME_SECONDS`), also for a change made on the device itself. Ignoring "our own context" loses a wall switch pressed right after a synchronization.
+- A slow device reports later, with a new context.
+
+So the link remembers, per member, the states it asked for and has not seen yet, oldest first. A change to one of them is a report: it removes that entry and the older ones, which a device may skip. An entry expires after `PENDING_TIMEOUT`.
+
+The context of each command is still a child of the context of the change that caused it, so the logbook can show the cause.
+
+## Guards against loops
+
+- A member is called only if its expected state differs from the target. The expected state is the last one asked for, or the current one.
+- Only `on` and `off` count. A change from or to anything else is never copied and clears what was expected from that member.
+
+## Known trade-off
+
+While a state is expected from a member, a change of that member cannot be told apart from the report. A device that reports only the last of several quick commands leaves entries behind until they expire.
+
+## Entity ids
+
+Members are stored as entity ids. A renamed member is updated in the options. A removed one stays listed, so that it works again if it comes back.

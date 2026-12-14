@@ -46,18 +46,25 @@ It is a configuration entity, so it is not exposed to voice assistants by defaul
 - Members are not aligned after a restart, or when one comes back online.
 - A removed entity stays listed in the link until you change its members. Renaming an entity is followed.
 - There is no protection against a device that keeps flapping.
+- After a restart a device can be `unknown` until it reports. Its first change out of `unknown` is not copied.
 
 Covers, valves, locks and media players are not supported.
 
+## Troubleshooting
+
+To see which change made the link act, enable debug logging with this action, from **Developer tools** > **Actions**:
+
+```yaml
+action: logger.set_level
+data:
+  custom_components.linked_entities: debug
+```
+
+The log then shows lines such as `switch.hallway turned on, updating {'light': ['light.hallway']}`.
+
 ## Development
 
-```sh
-python3.14 -m venv .venv && . .venv/bin/activate
-pip install -r requirements_test.txt
-ruff check . && ruff format --check .
-mypy custom_components/linked_entities tests
-pytest --cov=custom_components.linked_entities
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/design.md](docs/design.md).
 
 This project is written with the help of an AI coding assistant. Bug reports are welcome in the [issue tracker](https://github.com/Matzaptor/ha-linked-entities/issues).
 
