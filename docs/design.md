@@ -6,7 +6,7 @@
 |---|---|
 | `sync.py` | The synchronization. Knows entity ids and states, nothing about config entries or entities of this integration. |
 | `__init__.py` | Starts the synchronization for a config entry and follows renamed members. |
-| `switch.py` | The switch that pauses a link. |
+| `switch.py` | The optional switch that pauses a link, and its removal when the option is turned off. |
 | `config_flow.py` | Creating and editing a link. |
 
 ## Telling a report from a new change
@@ -46,6 +46,10 @@ A sensor is an input, not a member: it is never commanded. A change of a member 
 ## Turn-on settings
 
 They are added to the `light.turn_on` call of the link and nowhere else. A light that was already turned on by someone else is never called, so it keeps its settings. Home Assistant drops what a light does not support.
+
+## The pause switch is optional
+
+Most links never need pausing, so the switch is an option. Pausing stays an entity, not a setting, because automations must be able to do it. Links made before the option existed are migrated (minor version 2) to keep their switch.
 
 ## Entity ids
 

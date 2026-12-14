@@ -11,15 +11,17 @@
           "reference_entity": "Reference entity",
           "sensors": "Sensors",
           "sensor_hold": "Ignore sensors after a manual change",
-          "inverted": "Inverted entities"
+          "inverted": "Inverted entities",
+          "pause_switch": "Add a pause switch"
         },
         "data_description": {
-          "name": "Name of the link and of the switch that pauses it.",
+          "name": "Name of the link.",
           "entities": "Two or more switches, lights, fans or toggles. An entity can only be in one link.",
-          "reference_entity": "Optional. When the link is resumed with its switch, the other entities take the state of this one.",
+          "reference_entity": "Optional, used with the pause switch. When the link is resumed, the other entities take the state of this one.",
           "sensors": "Optional. When one turns on, the entities are turned on; when all are off, they are turned off.",
           "sensor_hold": "Optional. After you turn an entity on or off yourself, the sensors are ignored for this long. Sensor activity starts the count again.",
-          "inverted": "Optional. These are kept in the opposite state: off while the others are on. Useful for a switch whose indicator light works the other way round."
+          "inverted": "Optional. These are kept in the opposite state: off while the others are on. Useful for a switch whose indicator light works the other way round.",
+          "pause_switch": "A switch named after the link, to pause and resume it, for example from an automation. Without it the link is always active."
         },
         "sections": {
           "turn_on": {
@@ -58,14 +60,16 @@
           "reference_entity": "Reference entity",
           "sensors": "Sensors",
           "sensor_hold": "Ignore sensors after a manual change",
-          "inverted": "Inverted entities"
+          "inverted": "Inverted entities",
+          "pause_switch": "Add a pause switch"
         },
         "data_description": {
           "entities": "Two or more switches, lights, fans or toggles. An entity can only be in one link.",
-          "reference_entity": "Optional. When the link is resumed with its switch, the other entities take the state of this one.",
+          "reference_entity": "Optional, used with the pause switch. When the link is resumed, the other entities take the state of this one.",
           "sensors": "Optional. When one turns on, the entities are turned on; when all are off, they are turned off.",
           "sensor_hold": "Optional. After you turn an entity on or off yourself, the sensors are ignored for this long. Sensor activity starts the count again.",
-          "inverted": "Optional. These are kept in the opposite state: off while the others are on. Useful for a switch whose indicator light works the other way round."
+          "inverted": "Optional. These are kept in the opposite state: off while the others are on. Useful for a switch whose indicator light works the other way round.",
+          "pause_switch": "A switch named after the link, to pause and resume it, for example from an automation. Without it the link is always active."
         },
         "sections": {
           "turn_on": {

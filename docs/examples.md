@@ -7,7 +7,7 @@ Entity names are placeholders: pick your own. Links are created in **Settings** 
 A corridor with a switch at each end and one by the door, where only one of them is wired to the lamp.
 
 - **Entities:** the light and the other switches.
-- **Link switch:** disable it if you never want to pause the link.
+- **Pause switch:** leave it off if you never need to pause the link.
 
 Pressing any switch turns the light and the other switches on or off, and so does a dashboard or a voice assistant.
 
@@ -186,6 +186,7 @@ Then link the template light and the button. If the button may turn both lamps o
 
 An alarm which blinks a linked lamp would also blink every switch. Pause the link while it runs.
 
+- **Add a pause switch:** on.
 - **Reference entity:** the lamp, so that the switches follow it again when the link is resumed.
 
 ```yaml

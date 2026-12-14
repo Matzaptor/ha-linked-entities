@@ -11,15 +11,17 @@
           "reference_entity": "Entità di riferimento",
           "sensors": "Sensori",
           "sensor_hold": "Ignora i sensori dopo un comando manuale",
-          "inverted": "Entità invertite"
+          "inverted": "Entità invertite",
+          "pause_switch": "Aggiungi un interruttore di pausa"
         },
         "data_description": {
-          "name": "Nome del collegamento e dell'interruttore che lo mette in pausa.",
+          "name": "Nome del collegamento.",
           "entities": "Due o più interruttori, luci, ventole o interruttori virtuali. Un'entità può stare in un solo collegamento.",
-          "reference_entity": "Facoltativa. Quando il collegamento viene riattivato con il suo interruttore, le altre entità prendono lo stato di questa.",
+          "reference_entity": "Facoltativa, serve con l'interruttore di pausa. Quando il collegamento viene riattivato, le altre entità prendono lo stato di questa.",
           "sensors": "Facoltativi. Quando uno si attiva, le entità vengono accese; quando sono tutti spenti, vengono spente.",
           "sensor_hold": "Facoltativo. Dopo che accendi o spegni tu un'entità, i sensori vengono ignorati per questo tempo. L'attività dei sensori fa ripartire il conteggio.",
-          "inverted": "Facoltative. Stanno al contrario delle altre: spente quando le altre sono accese. Utile per un interruttore con la spia che funziona al rovescio."
+          "inverted": "Facoltative. Stanno al contrario delle altre: spente quando le altre sono accese. Utile per un interruttore con la spia che funziona al rovescio.",
+          "pause_switch": "Un interruttore con il nome del collegamento, per metterlo in pausa e riattivarlo, per esempio da un'automazione. Senza, il collegamento è sempre attivo."
         },
         "sections": {
           "turn_on": {
@@ -58,14 +60,16 @@
           "reference_entity": "Entità di riferimento",
           "sensors": "Sensori",
           "sensor_hold": "Ignora i sensori dopo un comando manuale",
-          "inverted": "Entità invertite"
+          "inverted": "Entità invertite",
+          "pause_switch": "Aggiungi un interruttore di pausa"
         },
         "data_description": {
           "entities": "Due o più interruttori, luci, ventole o interruttori virtuali. Un'entità può stare in un solo collegamento.",
-          "reference_entity": "Facoltativa. Quando il collegamento viene riattivato con il suo interruttore, le altre entità prendono lo stato di questa.",
+          "reference_entity": "Facoltativa, serve con l'interruttore di pausa. Quando il collegamento viene riattivato, le altre entità prendono lo stato di questa.",
           "sensors": "Facoltativi. Quando uno si attiva, le entità vengono accese; quando sono tutti spenti, vengono spente.",
           "sensor_hold": "Facoltativo. Dopo che accendi o spegni tu un'entità, i sensori vengono ignorati per questo tempo. L'attività dei sensori fa ripartire il conteggio.",
-          "inverted": "Facoltative. Stanno al contrario delle altre: spente quando le altre sono accese. Utile per un interruttore con la spia che funziona al rovescio."
+          "inverted": "Facoltative. Stanno al contrario delle altre: spente quando le altre sono accese. Utile per un interruttore con la spia che funziona al rovescio.",
+          "pause_switch": "Un interruttore con il nome del collegamento, per metterlo in pausa e riattivarlo, per esempio da un'automazione. Senza, il collegamento è sempre attivo."
         },
         "sections": {
           "turn_on": {

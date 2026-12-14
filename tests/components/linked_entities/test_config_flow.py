@@ -38,7 +38,22 @@ async def test_create(hass: HomeAssistant) -> None:
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Hallway"
-    assert result["options"] == {"name": "Hallway", "entities": MEMBERS}
+    assert result["options"] == {
+        "name": "Hallway",
+        "entities": MEMBERS,
+        "pause_switch": False,
+    }
+    # No entity unless asked for
+    assert hass.states.get(LINK) is None
+
+
+async def test_create_with_pause_switch(hass: HomeAssistant) -> None:
+    """The pause switch is added on request."""
+    result = await async_submit_user_step(
+        hass, {"name": "Hallway", "entities": MEMBERS, "pause_switch": True}
+    )
+
+    assert result["options"]["pause_switch"] is True
     assert hass.states.get(LINK)
 
 
@@ -93,7 +108,11 @@ async def test_options(hass: HomeAssistant, link: MockConfigEntry) -> None:
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert link.options == {"name": "Hallway", "entities": [SOURCE, FAN]}
+    assert link.options == {
+        "name": "Hallway",
+        "entities": [SOURCE, FAN],
+        "pause_switch": True,
+    }
     assert link.title == "Hallway"
 
 
@@ -139,6 +158,7 @@ async def test_reference_and_turn_on(hass: HomeAssistant) -> None:
     assert result["options"] == {
         "name": "Hallway",
         "entities": MEMBERS,
+        "pause_switch": False,
         "reference_entity": LIGHT,
         "turn_on": {"brightness_pct": 50, "color_temp_kelvin": 6500},
     }
@@ -237,7 +257,11 @@ async def test_options_clear_settings(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert link.options == {"name": "Hallway", "entities": MEMBERS}
+    assert link.options == {
+        "name": "Hallway",
+        "entities": MEMBERS,
+        "pause_switch": True,
+    }
 
 
 async def test_sensors(hass: HomeAssistant) -> None:

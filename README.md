@@ -28,6 +28,7 @@ Each entity can be in one link only. To change a link, open the options of the h
 
 | Setting | What it does |
 |---|---|
+| Add a pause switch | Adds a switch which pauses and resumes the link. Off by default. |
 | Reference entity | When a paused link is resumed, the other members take its state. It must be one of the members. |
 | Inverted entities | Members kept in the opposite state of the others. The reference entity cannot be one. |
 | Sensors | Binary sensors, such as motion or water leak sensors, which turn the members on and off. |
@@ -48,17 +49,19 @@ When a sensor turns on, the members are turned on. When the last one turns off, 
 
 With a time set to ignore them after a manual change, turning a member on or off yourself (a wall switch, a dashboard, a voice assistant, another automation) holds the sensors back. Each sensor change during that time starts the count again. When the time is over, the members follow the sensors again: if none is on, they are turned off. A restart ends the hold.
 
-Turning off the link switch pauses the sensors too.
+Pausing the link pauses the sensors too.
 
 For anything more elaborate, such as conditions on the time of day, use an automation.
 
-## The link switch
+## The pause switch
 
-Each link adds one switch, named after the link. Turn it off to pause the link, for example from an automation that flashes a light as an alarm.
+Turn on **Add a pause switch** to get one switch, named after the link. Turn it off to pause the link, for example from an automation that flashes a light as an alarm. Without it, the link is always active and adds no entity.
 
 When you turn it back on, the members take the state of the reference entity. Without a reference entity nothing changes until the next change of a member. A restart never aligns anything, and neither does a reference that is `unavailable` or `unknown`.
 
-It is a configuration entity, so it is not exposed to voice assistants by default. If you never need to pause a link, disable the entity: the link is then always active.
+It is a configuration entity, so it is not exposed to voice assistants by default.
+
+Links made before version 0.5.0 keep their switch until you turn the option off.
 
 ## Examples
 

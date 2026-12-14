@@ -11,10 +11,12 @@ from homeassistant.helpers.event import async_track_entity_registry_updated_even
 
 from .const import (
     CONF_INVERTED,
+    CONF_PAUSE_SWITCH,
     CONF_REFERENCE_ENTITY,
     CONF_SENSOR_HOLD,
     CONF_SENSORS,
     CONF_TURN_ON,
+    MINOR_VERSION,
 )
 from .sync import LinkedEntitiesSync
 
@@ -31,6 +33,18 @@ class LinkedEntitiesData:
 
 
 type LinkedEntitiesConfigEntry = ConfigEntry[LinkedEntitiesData]
+
+
+async def async_migrate_entry(
+    hass: HomeAssistant, entry: LinkedEntitiesConfigEntry
+) -> None:
+    """Keep the pause switch of links made when every link had one."""
+    if entry.minor_version < MINOR_VERSION:
+        hass.config_entries.async_update_entry(
+            entry,
+            options={**entry.options, CONF_PAUSE_SWITCH: True},
+            minor_version=MINOR_VERSION,
+        )
 
 
 async def async_setup_entry(

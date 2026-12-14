@@ -2,13 +2,15 @@
 
 from typing import Any, override
 
-from homeassistant.components.switch import SwitchEntity
+from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchEntity
 from homeassistant.const import STATE_OFF, EntityCategory
 from homeassistant.core import Context, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from . import LinkedEntitiesConfigEntry
+from .const import CONF_PAUSE_SWITCH, DOMAIN
 
 
 async def async_setup_entry(
@@ -16,8 +18,16 @@ async def async_setup_entry(
     config_entry: LinkedEntitiesConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the switch of a link."""
-    async_add_entities([LinkSwitch(config_entry)])
+    """Set up the switch of a link which can be paused."""
+    if config_entry.options[CONF_PAUSE_SWITCH]:
+        async_add_entities([LinkSwitch(config_entry)])
+        return
+
+    registry = er.async_get(hass)
+    if entity_id := registry.async_get_entity_id(
+        SWITCH_DOMAIN, DOMAIN, config_entry.entry_id
+    ):
+        registry.async_remove(entity_id)
 
 
 class LinkSwitch(SwitchEntity, RestoreEntity):

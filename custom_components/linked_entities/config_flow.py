@@ -32,11 +32,13 @@ from homeassistant.helpers.schema_config_entry_flow import (
 
 from .const import (
     CONF_INVERTED,
+    CONF_PAUSE_SWITCH,
     CONF_REFERENCE_ENTITY,
     CONF_SENSOR_HOLD,
     CONF_SENSORS,
     CONF_TURN_ON,
     DOMAIN,
+    MINOR_VERSION as CURRENT_MINOR_VERSION,
     SUPPORTED_DOMAINS,
 )
 
@@ -78,11 +80,17 @@ TURN_ON_SCHEMA = probatio.Schema(
 
 
 def _link_schema(
-    entities: selector.EntitySelector, reference: selector.EntitySelector
+    entities: selector.EntitySelector,
+    reference: selector.EntitySelector,
+    *,
+    pause_switch: bool = False,
 ) -> dict[probatio.Marker, Any]:
     """Return the fields shared by the config and options flows."""
     return {
         probatio.Required(CONF_ENTITIES): entities,
+        probatio.Optional(
+            CONF_PAUSE_SWITCH, default=pause_switch
+        ): selector.BooleanSelector(),
         probatio.Optional(CONF_REFERENCE_ENTITY): reference,
         probatio.Optional(CONF_INVERTED): entities,
         probatio.Optional(CONF_SENSORS): SENSOR_SELECTOR,
@@ -171,6 +179,7 @@ async def _options_schema(handler: SchemaCommonFlowHandler) -> probatio.Schema:
             entity_selector_without_own_entities(
                 options_flow, REFERENCE_SELECTOR_CONFIG
             ),
+            pause_switch=handler.options[CONF_PAUSE_SWITCH],
         )
     )
 
@@ -203,6 +212,7 @@ class LinkedEntitiesConfigFlowHandler(SchemaConfigFlowHandler, domain=DOMAIN):
     options_flow_reloads = True
 
     VERSION = 1
+    MINOR_VERSION = CURRENT_MINOR_VERSION
 
     @callback
     @override

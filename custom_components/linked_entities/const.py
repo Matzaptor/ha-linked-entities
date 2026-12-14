@@ -7,7 +7,11 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "linked_entities"
 
+# Links of minor version 1 all had a pause switch
+MINOR_VERSION: Final = 2
+
 CONF_INVERTED: Final = "inverted"
+CONF_PAUSE_SWITCH: Final = "pause_switch"
 CONF_REFERENCE_ENTITY: Final = "reference_entity"
 CONF_SENSOR_HOLD: Final = "sensor_hold"
 CONF_SENSORS: Final = "sensors"
