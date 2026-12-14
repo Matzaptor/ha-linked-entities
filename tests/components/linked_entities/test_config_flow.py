@@ -228,3 +228,31 @@ async def test_options_clear_settings(hass: HomeAssistant) -> None:
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert link.options == {"name": "Hallway", "entities": MEMBERS}
+
+
+async def test_sensors(hass: HomeAssistant) -> None:
+    """Sensors and the hold time are stored."""
+    result = await async_submit_user_step(
+        hass,
+        {
+            "name": "Hallway",
+            "entities": MEMBERS,
+            "sensors": ["binary_sensor.motion"],
+            "sensor_hold": 5.0,
+        },
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"]["sensors"] == ["binary_sensor.motion"]
+    assert result["options"]["sensor_hold"] == 5
+
+
+async def test_hold_without_sensors(hass: HomeAssistant) -> None:
+    """A hold time means nothing without sensors."""
+    result = await async_submit_user_step(
+        hass,
+        {"name": "Hallway", "entities": MEMBERS, "sensors": [], "sensor_hold": 5},
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "hold_without_sensors"}

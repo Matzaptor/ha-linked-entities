@@ -1,6 +1,6 @@
 # Linked entities
 
-A Home Assistant helper that keeps the on/off state of two or more entities in sync, in every direction.
+A Home Assistant helper that keeps the on/off state of two or more entities in sync, in every direction, and can let sensors turn them on and off.
 
 Turn any member on or off and the others follow, whoever made the change: a wall switch, a dashboard, a voice assistant, a scene or an automation. A typical use is a wall switch that is not wired to the lamp it should control, such as a Zigbee switch next to an always-powered Wi-Fi light.
 
@@ -29,11 +29,23 @@ Each entity can be in one link only. To change a link, open the options of the h
 | Setting | What it does |
 |---|---|
 | Reference entity | When a paused link is resumed, the other members take its state. It must be one of the members. |
+| Sensors | Binary sensors, such as motion or water leak sensors, which turn the members on and off. |
+| Ignore sensors after a manual change | Minutes during which the sensors have no say after you operated a member yourself. |
 | Light turn-on settings | Brightness, and either a color temperature or a color, used when the link turns a light on. |
 
 The turn-on settings are for lights turned on by another member, such as a wall switch. A light turned on directly keeps what you chose, and the switches follow it. Leave the fields empty to turn lights on as they were last.
 
 If you already sync these entities with automations, disable those automations first.
+
+## Sensors
+
+When a sensor turns on, the members are turned on. When the last one turns off, they are turned off. A sensor becoming `unavailable` or `unknown` does nothing. The sensors are only an input: they are never changed, and there is no delay, so use a sensor which stays on for as long as you want.
+
+With a time set to ignore them after a manual change, turning a member on or off yourself (a wall switch, a dashboard, a voice assistant, another automation) holds the sensors back. Each sensor change during that time starts the count again. When the time is over, the members follow the sensors again: if none is on, they are turned off. A restart ends the hold.
+
+Turning off the link switch pauses the sensors too.
+
+For anything more elaborate, such as conditions on the time of day, use an automation.
 
 ## The link switch
 

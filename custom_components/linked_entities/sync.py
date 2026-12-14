@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 import logging
 from typing import Any
 
@@ -24,7 +24,7 @@ from homeassistant.core import (
     split_entity_id,
 )
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
 from .const import PENDING_TIMEOUT
@@ -56,23 +56,46 @@ class LinkedEntitiesSync:
         self,
         hass: HomeAssistant,
         entity_ids: Sequence[str],
+        *,
         is_enabled: Callable[[], bool],
         light_turn_on: Mapping[str, Any],
+        sensor_ids: Sequence[str] = (),
+        sensor_hold: timedelta = timedelta(),
     ) -> None:
         """Initialize the synchronization."""
         self._hass = hass
         self._entity_ids = entity_ids
         self._is_enabled = is_enabled
         self._light_turn_on = light_turn_on
+        self._sensor_ids = sensor_ids
+        self._sensor_hold = sensor_hold
+        # Set while a change made by hand keeps the sensors out
+        self._cancel_hold: CALLBACK_TYPE | None = None
         # Oldest first
         self._commands: dict[str, list[_Command]] = {}
 
     @callback
     def async_start(self) -> CALLBACK_TYPE:
-        """Start tracking the members and return a callback to stop."""
-        return async_track_state_change_event(
-            self._hass, self._entity_ids, self._async_state_changed
-        )
+        """Start tracking members and sensors and return a callback to stop."""
+        unsubscribers = [
+            async_track_state_change_event(
+                self._hass, self._entity_ids, self._async_state_changed
+            )
+        ]
+        if self._sensor_ids:
+            unsubscribers.append(
+                async_track_state_change_event(
+                    self._hass, self._sensor_ids, self._async_sensor_changed
+                )
+            )
+
+        @callback
+        def async_stop() -> None:
+            for unsubscribe in unsubscribers:
+                unsubscribe()
+            self._async_cancel_hold()
+
+        return async_stop
 
     @callback
     def async_align(self, reference: str, context: Context) -> None:
@@ -104,7 +127,66 @@ class LinkedEntitiesSync:
             return
 
         if self._is_enabled():
+            if self._sensor_ids and self._sensor_hold:
+                self._async_start_hold()
             self._async_propagate(entity_id, new_state.state, new_state.context)
+
+    @callback
+    def _async_sensor_changed(self, event: Event[EventStateChangedData]) -> None:
+        """Handle a sensor turning on or off."""
+        old_state = event.data["old_state"]
+        new_state = event.data["new_state"]
+        if (
+            old_state is None
+            or new_state is None
+            or old_state.state == new_state.state
+            or old_state.state not in _ON_OFF
+            or new_state.state not in _ON_OFF
+            or not self._is_enabled()
+        ):
+            return
+
+        if self._cancel_hold:
+            # Activity while held: count again from now
+            self._async_start_hold()
+            return
+
+        self._async_apply_sensors(event.data["entity_id"], new_state.context)
+
+    @callback
+    def _async_apply_sensors(self, source: str, context: Context) -> None:
+        """Turn the members on if any sensor is on, off if all are off."""
+        states = {
+            state.state
+            for sensor_id in self._sensor_ids
+            if (state := self._hass.states.get(sensor_id))
+        }
+        if STATE_ON in states:
+            self._async_propagate(source, STATE_ON, context)
+        elif STATE_OFF in states:
+            self._async_propagate(source, STATE_OFF, context)
+
+    @callback
+    def _async_start_hold(self) -> None:
+        """Keep the sensors out for a while, starting over if already held."""
+        self._async_cancel_hold()
+        self._cancel_hold = async_call_later(
+            self._hass, self._sensor_hold, self._async_hold_ended
+        )
+
+    @callback
+    def _async_cancel_hold(self) -> None:
+        """Forget a running hold."""
+        if self._cancel_hold:
+            self._cancel_hold()
+            self._cancel_hold = None
+
+    @callback
+    def _async_hold_ended(self, now: datetime) -> None:
+        """Hand the members back to the sensors."""
+        self._cancel_hold = None
+        if self._is_enabled():
+            self._async_apply_sensors("sensors", Context())
 
     @callback
     def _async_pending_commands(self, entity_id: str) -> list[_Command]:

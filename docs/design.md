@@ -35,6 +35,10 @@ While a state is expected from a member, a change of that member cannot be told 
 
 The members of a link are equals, so there is no state to restore without being told which one to trust. The reference entity is that member. Only turning the switch from off to on aligns: restoring its state at startup does not, because members may still be `unknown`.
 
+## Sensors
+
+A sensor is an input, not a member: it is never commanded. A change of a member which is not the report of a command is, by definition, made by someone else, so it starts the hold. The link needs no help from contexts or helpers to know that.
+
 ## Turn-on settings
 
 They are added to the `light.turn_on` call of the link and nowhere else. A light that was already turned on by someone else is never called, so it keeps its settings. Home Assistant drops what a light does not support.

@@ -10,7 +10,14 @@ from homeassistant.components.light import (
     ATTR_COLOR_TEMP_KELVIN,
     ATTR_RGB_COLOR,
 )
-from homeassistant.const import CONF_ENTITIES, CONF_NAME, PERCENTAGE, UnitOfTemperature
+from homeassistant.const import (
+    CONF_ENTITIES,
+    CONF_NAME,
+    PERCENTAGE,
+    Platform,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import entity_registry as er, selector
@@ -23,7 +30,14 @@ from homeassistant.helpers.schema_config_entry_flow import (
     entity_selector_without_own_entities,
 )
 
-from .const import CONF_REFERENCE_ENTITY, CONF_TURN_ON, DOMAIN, SUPPORTED_DOMAINS
+from .const import (
+    CONF_REFERENCE_ENTITY,
+    CONF_SENSOR_HOLD,
+    CONF_SENSORS,
+    CONF_TURN_ON,
+    DOMAIN,
+    SUPPORTED_DOMAINS,
+)
 
 CONF_SET_COLOR = "set_color"
 MIN_ENTITIES = 2
@@ -45,6 +59,10 @@ def _number_box(minimum: int, maximum: int, unit: str) -> selector.NumberSelecto
     )
 
 
+SENSOR_SELECTOR = selector.EntitySelector(
+    selector.EntitySelectorConfig(domain=Platform.BINARY_SENSOR, multiple=True)
+)
+
 # A color picker cannot be emptied, so a toggle tells if the color is used
 TURN_ON_SCHEMA = probatio.Schema(
     {
@@ -65,6 +83,8 @@ def _link_schema(
     return {
         probatio.Required(CONF_ENTITIES): entities,
         probatio.Optional(CONF_REFERENCE_ENTITY): reference,
+        probatio.Optional(CONF_SENSORS): SENSOR_SELECTOR,
+        probatio.Optional(CONF_SENSOR_HOLD): _number_box(1, 1440, UnitOfTime.MINUTES),
         probatio.Optional(CONF_TURN_ON): section(TURN_ON_SCHEMA, {"collapsed": True}),
     }
 
@@ -121,6 +141,12 @@ async def _validate_entities(
         raise SchemaFlowError("reference_not_member")
 
     cleaned = {**user_input}
+    if not cleaned.get(CONF_SENSORS):
+        cleaned.pop(CONF_SENSORS, None)
+    if CONF_SENSOR_HOLD in cleaned:
+        if CONF_SENSORS not in cleaned:
+            raise SchemaFlowError("hold_without_sensors")
+        cleaned[CONF_SENSOR_HOLD] = int(cleaned[CONF_SENSOR_HOLD])
     if turn_on := _clean_turn_on(cleaned.pop(CONF_TURN_ON, {})):
         cleaned[CONF_TURN_ON] = turn_on
     return cleaned

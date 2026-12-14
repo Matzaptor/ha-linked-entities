@@ -8,6 +8,8 @@ from homeassistant.const import Platform
 DOMAIN: Final = "linked_entities"
 
 CONF_REFERENCE_ENTITY: Final = "reference_entity"
+CONF_SENSOR_HOLD: Final = "sensor_hold"
+CONF_SENSORS: Final = "sensors"
 CONF_TURN_ON: Final = "turn_on"
 
 # How long a member has to report the state it was asked for

@@ -1,6 +1,7 @@
 """Keep the on/off state of linked entities in sync."""
 
 from dataclasses import dataclass
+from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ENTITIES, Platform
@@ -8,7 +9,7 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_entity_registry_updated_event
 
-from .const import CONF_REFERENCE_ENTITY, CONF_TURN_ON
+from .const import CONF_REFERENCE_ENTITY, CONF_SENSOR_HOLD, CONF_SENSORS, CONF_TURN_ON
 from .sync import LinkedEntitiesSync
 
 PLATFORMS = [Platform.SWITCH]
@@ -33,11 +34,16 @@ async def async_setup_entry(
     registry = er.async_get(hass)
     entity_ids = er.async_validate_entity_ids(registry, entry.options[CONF_ENTITIES])
     reference = entry.options.get(CONF_REFERENCE_ENTITY)
+    sensor_ids = er.async_validate_entity_ids(
+        registry, entry.options.get(CONF_SENSORS, [])
+    )
     sync = LinkedEntitiesSync(
         hass,
         entity_ids,
-        lambda: entry.runtime_data.enabled,
-        entry.options.get(CONF_TURN_ON, {}),
+        is_enabled=lambda: entry.runtime_data.enabled,
+        light_turn_on=entry.options.get(CONF_TURN_ON, {}),
+        sensor_ids=sensor_ids,
+        sensor_hold=timedelta(minutes=entry.options.get(CONF_SENSOR_HOLD, 0)),
     )
     entry.runtime_data = LinkedEntitiesData(
         sync, reference and er.async_validate_entity_id(registry, reference)
@@ -52,23 +58,19 @@ async def async_setup_entry(
         """Follow a member which gets a new entity id."""
         if event.data["action"] != "update" or "old_entity_id" not in event.data:
             return
-        old_entity_id = event.data["old_entity_id"]
-        new_entity_id = event.data["entity_id"]
-        options = {
-            **entry.options,
-            CONF_ENTITIES: [
-                new_entity_id if member == old_entity_id else member
-                for member in entry.options[CONF_ENTITIES]
-            ],
-        }
-        if options.get(CONF_REFERENCE_ENTITY) == old_entity_id:
-            options[CONF_REFERENCE_ENTITY] = new_entity_id
+        renamed = {event.data["old_entity_id"]: event.data["entity_id"]}
+        options = {**entry.options}
+        for key in (CONF_ENTITIES, CONF_SENSORS):
+            if key in options:
+                options[key] = [renamed.get(item, item) for item in options[key]]
+        if reference := options.get(CONF_REFERENCE_ENTITY):
+            options[CONF_REFERENCE_ENTITY] = renamed.get(reference, reference)
         hass.config_entries.async_update_entry(entry, options=options)
         hass.config_entries.async_schedule_reload(entry.entry_id)
 
     entry.async_on_unload(
         async_track_entity_registry_updated_event(
-            hass, entity_ids, async_member_updated
+            hass, [*entity_ids, *sensor_ids], async_member_updated
         )
     )
 

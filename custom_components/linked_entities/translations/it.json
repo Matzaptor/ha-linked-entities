@@ -8,12 +8,16 @@
         "data": {
           "name": "Nome",
           "entities": "Entità",
-          "reference_entity": "Entità di riferimento"
+          "reference_entity": "Entità di riferimento",
+          "sensors": "Sensori",
+          "sensor_hold": "Ignora i sensori dopo un comando manuale"
         },
         "data_description": {
           "name": "Nome del collegamento e dell'interruttore che lo mette in pausa.",
           "entities": "Due o più interruttori, luci, ventole o interruttori virtuali. Un'entità può stare in un solo collegamento.",
-          "reference_entity": "Facoltativa. Quando il collegamento viene riattivato con il suo interruttore, le altre entità prendono lo stato di questa."
+          "reference_entity": "Facoltativa. Quando il collegamento viene riattivato con il suo interruttore, le altre entità prendono lo stato di questa.",
+          "sensors": "Facoltativi. Quando uno si attiva, le entità vengono accese; quando sono tutti spenti, vengono spente.",
+          "sensor_hold": "Facoltativo. Dopo che accendi o spegni tu un'entità, i sensori vengono ignorati per questo tempo. L'attività dei sensori fa ripartire il conteggio."
         },
         "sections": {
           "turn_on": {
@@ -37,6 +41,7 @@
       "already_linked": "Una delle entità è già in un altro collegamento.",
       "color_conflict": "Scegli la temperatura colore o un colore, non entrambi.",
       "color_missing": "Scegli un colore o disattiva \"Usa un colore\".",
+      "hold_without_sensors": "Seleziona almeno un sensore, oppure lascia vuoto il tempo.",
       "min_entities": "Seleziona almeno due entità.",
       "reference_not_member": "L'entità di riferimento deve essere una di quelle del collegamento."
     }
@@ -46,11 +51,15 @@
       "init": {
         "data": {
           "entities": "Entità",
-          "reference_entity": "Entità di riferimento"
+          "reference_entity": "Entità di riferimento",
+          "sensors": "Sensori",
+          "sensor_hold": "Ignora i sensori dopo un comando manuale"
         },
         "data_description": {
           "entities": "Due o più interruttori, luci, ventole o interruttori virtuali. Un'entità può stare in un solo collegamento.",
-          "reference_entity": "Facoltativa. Quando il collegamento viene riattivato con il suo interruttore, le altre entità prendono lo stato di questa."
+          "reference_entity": "Facoltativa. Quando il collegamento viene riattivato con il suo interruttore, le altre entità prendono lo stato di questa.",
+          "sensors": "Facoltativi. Quando uno si attiva, le entità vengono accese; quando sono tutti spenti, vengono spente.",
+          "sensor_hold": "Facoltativo. Dopo che accendi o spegni tu un'entità, i sensori vengono ignorati per questo tempo. L'attività dei sensori fa ripartire il conteggio."
         },
         "sections": {
           "turn_on": {
@@ -74,6 +83,7 @@
       "already_linked": "Una delle entità è già in un altro collegamento.",
       "color_conflict": "Scegli la temperatura colore o un colore, non entrambi.",
       "color_missing": "Scegli un colore o disattiva \"Usa un colore\".",
+      "hold_without_sensors": "Seleziona almeno un sensore, oppure lascia vuoto il tempo.",
       "min_entities": "Seleziona almeno due entità.",
       "reference_not_member": "L'entità di riferimento deve essere una di quelle del collegamento."
     }
