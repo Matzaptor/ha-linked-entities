@@ -88,7 +88,7 @@ Links made before version 0.5.0 keep their switch until you turn the option off.
 - A device that takes more than 10 seconds to report a command can be seen as changed again.
 - If a device reports only the last of several quick commands, a press on it within the following 10 seconds can be ignored.
 - Members are not aligned after a restart, or when one comes back online.
-- A removed entity stays listed in the link until you change its members. Renaming an entity is followed.
+- A removed entity stays listed in the link until you change its members. Renaming an entity is followed ([#4](https://github.com/Matzaptor/ha-linked-entities/issues/4)).
 - There is no protection against a device that keeps flapping.
 - After a restart a device can be `unknown` until it reports. Its first change out of `unknown` is not copied.
 
