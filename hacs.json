@@ -1,5 +1,7 @@
 {
   "name": "Linked entities",
   "homeassistant": "2026.12.2",
-  "render_readme": true
+  "zip_release": true,
+  "filename": "linked_entities.zip",
+  "hide_default_branch": true
 }
