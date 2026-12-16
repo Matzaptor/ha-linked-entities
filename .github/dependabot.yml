@@ -4,11 +4,16 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "chore"
     groups:
-      # pytest-homeassistant pins Home Assistant and many of its dependencies
-      test-dependencies:
+      # The Home Assistant test package pins many of the other dependencies
+      python:
         patterns: ["*"]
+  # Updates the SHA and the version comment of the pinned actions together
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "ci"

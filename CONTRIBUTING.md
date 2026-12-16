@@ -1,28 +1,63 @@
 # Contributing
 
+## Reporting issues
+
+Use the [issue templates](https://github.com/Matzaptor/ha-linked-entities/issues/new/choose). Report
+vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
+## Development setup
+
+Python 3.14 is needed for the checks that run in CI.
+
+```bash
+git clone https://github.com/Matzaptor/ha-linked-entities.git
+cd ha-linked-entities
+python3.14 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements_test.txt
+```
+
 ## Checks
 
-```sh
-python3.14 -m venv .venv && . .venv/bin/activate
-pip install -r requirements_test.txt
+```bash
 ruff check . && ruff format --check .
 mypy custom_components/linked_entities tests
 pytest --cov=custom_components.linked_entities
 ```
 
-Test coverage must stay at 100 %. A change in behavior comes with a test and, if a user can notice it, an update of the README.
+All of them must pass. Add or update tests whenever you change behavior. No test needs a running
+Home Assistant instance or database server.
 
-## Conventions
+## Branches and commits
 
-The code follows the Home Assistant core guidelines, and the layout mirrors core (`custom_components/linked_entities` and `tests/components/linked_entities`). Read [docs/design.md](docs/design.md) before changing the synchronization.
+- `main` is the only long-lived branch. It is always releasable and protected.
+- Work on a short-lived branch named `<type>/<short-description>`, for example `fix/restart-state`,
+  and open a pull request against `main`.
+- Types: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `ci`, `chore`.
+- Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/):
+  `<type>(<optional scope>): <description>`. Mark a breaking change with `!` or a
+  `BREAKING CHANGE:` footer.
+- Pull requests are squash merged, so the title becomes the commit on `main`. The branch is deleted
+  after the merge.
 
-## Home Assistant releases
+## Scope and design
 
-`requirements_test.txt` pins the Home Assistant version the tests run against; Dependabot proposes the newer one. `hacs.json` holds the oldest supported version: raise it only when the code needs a newer API.
+The code follows the Home Assistant core guidelines, and the layout mirrors core
+(`custom_components/linked_entities` and `tests/components/linked_entities`). Read
+[docs/design.md](docs/design.md) before changing the synchronization.
 
-## Releases
+Test coverage must stay at 100 %. `hacs.json` holds the oldest supported Home Assistant version:
+raise it only when the code needs a newer API. `requirements_test.txt` pins the version the tests
+run against.
 
-1. Set `version` in `manifest.json` and merge to `main`.
-2. Wait for both workflows to pass.
-3. Save a **draft** GitHub release tagged `v<version>` that lists what changes for users. Do not publish it by hand.
-4. Run the **Release** workflow on `main` with that tag: it attaches `linked_entities.zip` and publishes the release.
+## Releases (maintainers)
+
+Versions follow [Semantic Versioning](https://semver.org/). Published releases are immutable.
+
+1. In a pull request, set `version` in `manifest.json` and move the `[Unreleased]` entries of
+   `CHANGELOG.md` under the new version.
+2. After the merge, wait for the **Tests** and **Validate** workflows to pass on `main`.
+3. Save a **draft** GitHub release tagged `v<version>` that lists what changes for users. Do not
+   publish it by hand.
+4. Run the **Release** workflow on `main` with that tag: it attaches `linked_entities.zip`, publishes the
+   release and announces it in Discussions.
