@@ -24,4 +24,5 @@ The code follows the Home Assistant core guidelines, and the layout mirrors core
 
 1. Set `version` in `manifest.json` and merge to `main`.
 2. Wait for both workflows to pass.
-3. Publish a GitHub release tagged `v<version>` that lists what changes for users.
+3. Save a **draft** GitHub release tagged `v<version>` that lists what changes for users. Do not publish it by hand.
+4. Run the **Release** workflow on `main` with that tag: it attaches `linked_entities.zip` and publishes the release.

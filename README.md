@@ -1,5 +1,10 @@
 # Linked entities
 
+[![Tests](https://github.com/Matzaptor/ha-linked-entities/actions/workflows/tests.yml/badge.svg)](https://github.com/Matzaptor/ha-linked-entities/actions/workflows/tests.yml)
+[![Validate](https://github.com/Matzaptor/ha-linked-entities/actions/workflows/validate.yml/badge.svg)](https://github.com/Matzaptor/ha-linked-entities/actions/workflows/validate.yml)
+[![Latest release](https://img.shields.io/github/v/release/Matzaptor/ha-linked-entities)](https://github.com/Matzaptor/ha-linked-entities/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Matzaptor/ha-linked-entities/total)](https://github.com/Matzaptor/ha-linked-entities/releases)
+
 A Home Assistant helper that keeps the on/off state of two or more entities in sync, in every direction, and can let sensors turn them on and off.
 
 Turn any member on or off and the others follow, whoever made the change: a wall switch, a dashboard, a voice assistant, a scene or an automation. A typical use is a wall switch that is not wired to the lamp it should control, such as a Zigbee switch next to an always-powered Wi-Fi light.
@@ -11,6 +16,10 @@ Members can be `switch`, `light`, `fan` and `input_boolean` entities.
 Home Assistant 2026.12.2 or newer.
 
 ## Installation
+
+[![Open your Home Assistant instance and open this repository.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Matzaptor&repository=ha-linked-entities&category=integration)
+
+Use the button above, or:
 
 1. Go to **Settings** > **Marketplace**.
 2. Select **Add from link** and enter `https://github.com/Matzaptor/ha-linked-entities`.
@@ -96,6 +105,12 @@ data:
 ```
 
 The log then shows lines such as `switch.hallway turned on, updating {'light.turn_on': ['light.hallway']}`.
+
+## Removal
+
+1. Go to **Settings** > **Devices & services** > **Helpers** and delete every link.
+2. Open **Linked entities** in the Marketplace and remove it.
+3. Restart Home Assistant.
 
 ## Development
 
