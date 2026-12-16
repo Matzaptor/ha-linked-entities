@@ -5,8 +5,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
-## [0.5.1] - 2026-12-16
-
 ### Changed
 
 - Releases now ship `linked_entities.zip`, which is what gets downloaded on install and update.
@@ -45,8 +43,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 - First release: a helper which keeps the on/off state of two or more switches, lights, fans and input booleans in sync, with a switch to pause each link.
 
-[Unreleased]: https://github.com/Matzaptor/ha-linked-entities/compare/v0.5.1...HEAD
-[0.5.1]: https://github.com/Matzaptor/ha-linked-entities/compare/v0.5.0...v0.5.1
+[Unreleased]: https://github.com/Matzaptor/ha-linked-entities/compare/v0.5.0...HEAD
 [0.5.0]: https://github.com/Matzaptor/ha-linked-entities/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Matzaptor/ha-linked-entities/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Matzaptor/ha-linked-entities/compare/v0.2.0...v0.3.0
