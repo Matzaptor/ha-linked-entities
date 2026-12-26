@@ -13,7 +13,7 @@ Members can be `switch`, `light`, `fan` and `input_boolean` entities.
 
 ## Requirements
 
-Home Assistant 2026.12.2 or newer.
+Home Assistant 2026.11.0 or newer.
 
 ## Installation
 

@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+### Changed
+
+- The minimum Home Assistant version is 2026.11.0 instead of 2026.12.2.
+
 ## [0.5.1] - 2026-12-26
 
 ### Changed
