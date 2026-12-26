@@ -1,5 +1,6 @@
-# Keep the Home Assistant version in line with hacs.json
-pytest-homeassistant==2026.12.2
+# Tested version, never older than the minimum in hacs.json. The bluetooth extra pins
+# the libraries the test fixtures patch to the versions Home Assistant uses.
+pytest-homeassistant[bluetooth]==2026.12.3
 pytest-cov==7.1.0
-mypy==2.4.1
-ruff==0.17.7
+mypy==2.5.0
+ruff==0.17.8
