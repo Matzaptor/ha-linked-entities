@@ -50,6 +50,7 @@ The code follows the Home Assistant core guidelines, and the layout mirrors core
 Test coverage must stay at 100 %. `hacs.json` holds the oldest supported Home Assistant version:
 raise it only when the code needs a newer API. `requirements_test.txt` pins the version the tests
 run against; CI also runs them on the version in `hacs.json`.
+The weekly **Beta** workflow runs them on the newest Home Assistant, betas included.
 
 ## Releases (maintainers)
 

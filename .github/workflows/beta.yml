@@ -1,0 +1,32 @@
+name: Beta
+
+# Runs the tests on the newest Home Assistant, betas included. It is not part of
+# the pull request checks: a broken beta must not block a merge or a release.
+on:
+  # Monday falls inside the beta week before each monthly release
+  schedule:
+    - cron: "30 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests (Home Assistant beta)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      # Only the Home Assistant test package may be a pre-release, not the others
+      - run: |
+          latest=$(pip index versions --pre pytest-homeassistant | sed -n '1s/.*(\(.*\))$/\1/p')
+          echo "Home Assistant $latest"
+          sed "s/^\(pytest-homeassistant\[bluetooth\]\)==.*/\1==$latest/" requirements_test.txt > "$RUNNER_TEMP/requirements.txt"
+          grep -qx "pytest-homeassistant\[bluetooth\]==$latest" "$RUNNER_TEMP/requirements.txt"
+          pip install -r "$RUNNER_TEMP/requirements.txt"
+      - run: pytest --cov=custom_components.linked_entities
