@@ -22,8 +22,8 @@ Home Assistant 2026.11.0 or newer.
 Use the button above, or:
 
 1. Go to **Settings** > **Marketplace**.
-2. Select **Add from link** and enter `https://github.com/Matzaptor/ha-linked-entities`.
-3. Open **Linked entities**, select **Install** and restart Home Assistant.
+2. Search for **Linked entities** and open it.
+3. Select **Install** and restart Home Assistant.
 
 ## Setup
 
