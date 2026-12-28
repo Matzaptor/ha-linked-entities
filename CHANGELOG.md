@@ -5,6 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-28
+
+### Changed
+
+- The install steps search for the integration in the Marketplace, now that it is in the default list.
+- No change in the integration code.
+
 ## [0.5.2] - 2026-12-26
 
 ### Changed
