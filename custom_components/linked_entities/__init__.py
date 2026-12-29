@@ -2,12 +2,23 @@
 
 from dataclasses import dataclass
 from datetime import timedelta
+from functools import partial
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ENTITIES, Platform
-from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.event import async_track_entity_registry_updated_event
+from homeassistant.core import (
+    CoreState,
+    Event,
+    EventStateChangedData,
+    HomeAssistant,
+    callback,
+)
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.helpers.event import (
+    async_track_entity_registry_updated_event,
+    async_track_state_change_event,
+)
+from homeassistant.helpers.start import async_at_started
 
 from .const import (
     CONF_INVERTED,
@@ -16,8 +27,10 @@ from .const import (
     CONF_SENSOR_HOLD,
     CONF_SENSORS,
     CONF_TURN_ON,
+    DOMAIN,
     MINOR_VERSION,
 )
+from .issues import async_check_entities, missing_entities_issue_id
 from .sync import LinkedEntitiesSync
 
 PLATFORMS = [Platform.SWITCH]
@@ -78,9 +91,25 @@ async def async_setup_entry(
     entry.async_on_unload(sync.async_start())
 
     @callback
+    def async_check(hass: HomeAssistant) -> None:
+        """Look for entities which do not exist."""
+        # While Home Assistant starts or stops, entities come and go
+        if hass.state is CoreState.running:
+            async_check_entities(hass, entry)
+
+    @callback
+    def async_state_changed(event: Event[EventStateChangedData]) -> None:
+        """Check again when an entity appears or disappears."""
+        if event.data["old_state"] is None or event.data["new_state"] is None:
+            async_check(hass)
+
+    @callback
     def async_member_updated(event: Event[er.EventEntityRegistryUpdatedData]) -> None:
-        """Follow a member which gets a new entity id."""
-        if event.data["action"] != "update" or "old_entity_id" not in event.data:
+        """Follow a member which gets a new entity id, or is added or removed."""
+        if event.data["action"] != "update":
+            async_check(hass)
+            return
+        if "old_entity_id" not in event.data:
             return
         renamed = {event.data["old_entity_id"]: event.data["entity_id"]}
         options = {**entry.options}
@@ -96,6 +125,15 @@ async def async_setup_entry(
         async_track_entity_registry_updated_event(
             hass, [*entity_ids, *sensor_ids], async_member_updated
         )
+    )
+    entry.async_on_unload(
+        async_track_state_change_event(
+            hass, [*entity_ids, *sensor_ids], async_state_changed
+        )
+    )
+    entry.async_on_unload(async_at_started(hass, async_check))
+    entry.async_on_unload(
+        partial(ir.async_delete_issue, hass, DOMAIN, missing_entities_issue_id(entry))
     )
 
 

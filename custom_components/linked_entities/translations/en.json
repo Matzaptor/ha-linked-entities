@@ -99,5 +99,11 @@
       "reference_inverted": "The reference entity cannot be inverted.",
       "reference_not_member": "The reference entity must be one of the entities of the link."
     }
+  },
+  "issues": {
+    "missing_entities": {
+      "title": "{name}: an entity of the link does not exist",
+      "description": "The link **{name}** includes entities which do not exist: {entities}. The link keeps working without them.\n\nIf they were removed or replaced:\n\n1. Go to **Settings** > **Devices & services** > **Helpers** and open the options of **{name}**.\n2. Remove or replace them, also in the reference entity, inverted entities and sensors fields.\n\nIf fewer than two entities would be left, delete the helper instead. This message goes away by itself once every entity of the link exists."
+    }
   }
 }

@@ -6,6 +6,7 @@
 |---|---|
 | `sync.py` | The synchronization. Knows entity ids and states, nothing about config entries or entities of this integration. |
 | `__init__.py` | Starts the synchronization for a config entry and follows renamed members. |
+| `issues.py` | The repair issue about entities which do not exist. |
 | `switch.py` | The optional switch that pauses a link, and its removal when the option is turned off. |
 | `config_flow.py` | Creating and editing a link. |
 
@@ -53,4 +54,6 @@ Most links never need pausing, so the switch is an option. Pausing stays an enti
 
 ## Entity ids
 
-Members are stored as entity ids. A renamed member or reference is updated in the options. A removed one stays listed, so that it works again if it comes back.
+Members are stored as entity ids. A renamed member or reference is updated in the options. A removed one stays listed, so that it works again if it comes back, and a repair issue names it until it does or the options change.
+
+An entity is missing only if it is neither in the registry nor in the states. The check waits for Home Assistant to be running, because entities without a unique id appear while their integration loads.
