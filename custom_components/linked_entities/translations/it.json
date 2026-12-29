@@ -99,5 +99,11 @@
       "reference_inverted": "L'entità di riferimento non può essere invertita.",
       "reference_not_member": "L'entità di riferimento deve essere una di quelle del collegamento."
     }
+  },
+  "issues": {
+    "missing_entities": {
+      "title": "{name}: un'entità del collegamento non esiste",
+      "description": "Il collegamento **{name}** comprende entità che non esistono: {entities}. Il collegamento continua a funzionare senza di loro.\n\nSe sono state rimosse o sostituite:\n\n1. Vai in **Impostazioni** > **Dispositivi e servizi** > **Aiutanti** e apri le opzioni di **{name}**.\n2. Rimuovile o sostituiscile, anche nei campi entità di riferimento, entità invertite e sensori.\n\nSe restassero meno di due entità, elimina invece l'aiutante. Questo messaggio sparisce da solo quando tutte le entità del collegamento esistono."
+    }
   }
 }
