@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 ### Added
 
 - A repair when a member or sensor of a link no longer exists.
+- Downloadable diagnostics for each link.
 
 ## [0.5.3] - 2026-12-28
 

@@ -103,6 +103,21 @@ class LinkedEntitiesSync:
         return async_stop
 
     @callback
+    def async_diagnostics(self) -> dict[str, Any]:
+        """Return the reports waited for and whether the sensors are held."""
+        return {
+            "pending_commands": {
+                entity_id: [
+                    {"state": command.state, "expires": command.expires}
+                    for command in commands
+                ]
+                for entity_id in self._entity_ids
+                if (commands := self._async_pending_commands(entity_id))
+            },
+            "sensor_hold_running": self._cancel_hold is not None,
+        }
+
+    @callback
     def async_align(self, reference: str, context: Context) -> None:
         """Ask the other members for the state of the reference."""
         if (state := self._async_expected_state(reference)) is not None:

@@ -6,6 +6,7 @@
 |---|---|
 | `sync.py` | The synchronization. Knows entity ids and states, nothing about config entries or entities of this integration. |
 | `__init__.py` | Starts the synchronization for a config entry and follows renamed members. |
+| `diagnostics.py` | The downloadable state of a link. |
 | `issues.py` | The repair issue about entities which do not exist. |
 | `switch.py` | The optional switch that pauses a link, and its removal when the option is turned off. |
 | `config_flow.py` | Creating and editing a link. |

@@ -25,6 +25,10 @@ body:
       required: true
   - type: textarea
     attributes:
+      label: Diagnostics
+      description: Attach the file, see "Troubleshooting" in the README. Read it first and remove anything private.
+  - type: textarea
+    attributes:
       label: Debug log
       description: See "Troubleshooting" in the README. Remove anything private before posting.
       render: text
