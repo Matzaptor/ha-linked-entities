@@ -96,6 +96,8 @@ Covers, valves, locks and media players are not supported.
 
 ## Troubleshooting
 
+To see what a link is doing now, download its diagnostics: go to **Settings** > **Devices & services** > **Helpers**, open the menu of the link and select **Download diagnostics**. The file lists the settings of the link, the state of its entities and sensors, the reports it is waiting for and whether the sensors are held back. It contains entity ids and the name of the link, which can reveal names of rooms or people: read it before you share it.
+
 To see which change made the link act, enable debug logging with this action, from **Developer tools** > **Actions**:
 
 ```yaml
