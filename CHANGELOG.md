@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-29
+
 ### Added
 
 - A repair when a member or sensor of a link no longer exists.
@@ -63,7 +65,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), version
 
 - First release: a helper which keeps the on/off state of two or more switches, lights, fans and input booleans in sync, with a switch to pause each link.
 
-[Unreleased]: https://github.com/Matzaptor/ha-linked-entities/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/Matzaptor/ha-linked-entities/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Matzaptor/ha-linked-entities/compare/v0.5.3...v1.0.0
 [0.5.3]: https://github.com/Matzaptor/ha-linked-entities/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/Matzaptor/ha-linked-entities/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/Matzaptor/ha-linked-entities/compare/v0.5.0...v0.5.1
